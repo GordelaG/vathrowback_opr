@@ -1,0 +1,39 @@
+{
+  "name": "vathrowback-opr",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c cyan,green \"pnpm dev:server\" \"pnpm dev:web\"",
+    "dev:server": "tsx watch server/index.ts",
+    "dev:web": "vite",
+    "build": "vite build",
+    "export:pages-data": "tsx scripts/export-static-data.ts",
+    "typecheck": "vue-tsc --noEmit && tsc -p tsconfig.server.json --noEmit",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@flux-ui/components": "^3.13.1",
+    "@flux-ui/internals": "^3.13.1",
+    "@fontsource/plus-jakarta-sans": "^5.2.5",
+    "@fontsource/ubuntu-sans": "^5.3.1",
+    "@fontsource/ubuntu-sans-mono": "^5.3.1",
+    "@fortawesome/fontawesome-common-types": "^7.3.1",
+    "@fortawesome/free-regular-svg-icons": "^7.3.1",
+    "@fortawesome/free-solid-svg-icons": "^7.3.1",
+    "@hono/node-server": "^1.14.1",
+    "hono": "^4.7.6",
+    "jszip": "^3.10.1",
+    "luxon": "^3.7.2",
+    "vue": "3.6.0-rc.18"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.3",
+    "@vitejs/plugin-vue": "^5.2.3",
+    "concurrently": "^9.1.2",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.3",
+    "vite": "^6.2.6",
+    "vue-tsc": "^2.2.8"
+  }
+}

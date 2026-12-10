@@ -1,0 +1,37 @@
+<svg width="1920" height="1080" viewBox="0 0 1920 1080" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="vatbrzDiscordGrad" x1="960" y1="0" x2="960" y2="1080" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0006CE"/>
+      <stop offset="28%" stop-color="#0104B1"/>
+      <stop offset="56%" stop-color="#000489"/>
+      <stop offset="80%" stop-color="#00035E"/>
+      <stop offset="100%" stop-color="#00023B"/>
+    </linearGradient>
+    <clipPath id="discordFrame">
+      <rect width="1920" height="1080"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#discordFrame)">
+    <!-- Reusable Brand Vertical Gradient (1920x1080 Discord Banner) -->
+    <rect width="1920" height="1080" fill="url(#vatbrzDiscordGrad)"/>
+
+    <!-- Top-Right Corner Radar Rings & Yellow Star (#FEDF00) derived from VATBRZ SVG -->
+    <g transform="translate(-785, -455) scale(6.2)">
+      <circle cx="436.76" cy="71.00" r="7.07" stroke="white" stroke-width="0.95" opacity="0.95"/>
+      <circle cx="436.76" cy="71.00" r="21.22" stroke="white" stroke-width="0.95" opacity="0.86"/>
+      <circle cx="436.76" cy="71.00" r="35.36" stroke="white" stroke-width="0.95" opacity="0.65"/>
+      <circle cx="436.76" cy="71.00" r="49.50" stroke="white" stroke-width="0.95" opacity="0.42"/>
+      <circle cx="436.76" cy="71.00" r="63.65" stroke="white" stroke-width="0.95" opacity="0.24"/>
+      <path d="M443.225 121.609C442.44 120.193 441.953 118.499 441.771 116.492C440.887 119.836 439.089 121.887 436.544 123.128C434.973 123.894 433.122 124.348 431.012 124.601C433.863 126.16 436.31 126.803 437.576 128.386C438.869 130.003 439.005 132.542 439.739 135.003C442.435 130.96 445.844 128.119 449.964 126.478C446.802 125.627 444.562 124.037 443.219 121.609H443.225Z" fill="#FEDF00"/>
+      <path d="M406.943 42.1777C405.515 48.2744 401.515 50.6572 395.899 51.1702C398.243 52.6829 400.97 53.3193 402.398 55.0398C403.852 56.7928 404.034 59.6042 404.774 61.9545C406.585 56.4163 410.39 53.9815 416.156 53.3972C410.215 51.8324 407.696 47.9692 406.943 42.1777Z" fill="#FEDF00" opacity="0.88"/>
+    </g>
+
+    <!-- Subtle bottom-left faint radar echo for widescreen balance -->
+    <g transform="translate(-2660, 620) scale(6.2)" opacity="0.22">
+      <circle cx="436.76" cy="71.00" r="35.36" stroke="white" stroke-width="0.9"/>
+      <circle cx="436.76" cy="71.00" r="49.50" stroke="white" stroke-width="0.9" opacity="0.7"/>
+      <circle cx="436.76" cy="71.00" r="63.65" stroke="white" stroke-width="0.9" opacity="0.45"/>
+    </g>
+  </g>
+</svg>
