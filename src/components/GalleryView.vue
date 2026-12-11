@@ -51,12 +51,15 @@
           <FluxSegmentedControlItem value="rotas" label="Rotas" />
           <FluxSegmentedControlItem value="frota" label="Frota" />
           <FluxSegmentedControlItem value="eventos" label="Eventos" />
+          <FluxSegmentedControlItem value="equipe" label="Equipe" />
+          <FluxSegmentedControlItem value="qualidade" label="Qualidade" />
         </FluxSegmentedControl>
 
         <FluxPrimaryButton
           icon-leading="file-zipper"
           :is-loading="exportingZip"
-          :label="`Exportar 15 ${format === 'discord' ? 'Discord' : 'Instagram'} (.zip)`"
+          :label="`Exportar ${slides.filter(s=>s.status==='ready').length} cards prontos (.zip)`"
+          :disabled="!slides.some(s=>s.status==='ready')"
           @click="$emit('export-zip')"
         />
       </div>
@@ -80,11 +83,12 @@
             <span class="gallery-card-title">
               {{ String(slide.order).padStart(2, '0') }}. {{ slide.shortLabel }}
             </span>
-            <span class="gallery-card-sub">{{ slide.hero }}</span>
+            <span class="gallery-card-sub">{{ slide.status === 'pending' ? 'Dados pendentes' : slide.hero }}</span>
           </div>
           <FluxSecondaryButton
             icon-leading="download"
             size="small"
+            :disabled="slide.status !== 'ready'"
             @click="$emit('download-slide', slide)"
           />
         </div>

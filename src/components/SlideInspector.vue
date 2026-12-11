@@ -7,8 +7,8 @@
     >
       <template #after>
         <FluxBadge
-          :color="slide.isEdited ? 'info' : slide.dataSource === 'statsim' ? 'success' : 'primary'"
-          :label="slide.isEdited ? 'Editado' : slide.dataSource === 'statsim' ? 'StatSim' : 'Preset 2025'"
+          :color="slide.status === 'pending' ? 'warning' : slide.isEdited ? 'info' : 'success'"
+          :label="slide.status === 'pending' ? 'Pendente' : slide.isEdited ? 'Editado' : 'Dados do PDF'"
           colored
           size="small"
         />
@@ -17,6 +17,8 @@
 
     <FluxPaneBody>
       <div class="form-stack">
+        <div v-if="slide.sources.length" class="card-source-list"><strong>Origem dos dados</strong><p v-for="source in uniqueSources" :key="source.fileName + source.page">{{ source.fileName }} · página {{ source.page }}</p><small v-if="slide.isEdited">O texto foi ajustado após a importação.</small></div>
+        <div v-if="slide.status === 'pending'" class="manual-review-box"><p>{{ slide.missingData.join(' ') }}</p><button class="text-button" :disabled="!canMarkReady" @click="markReady">Conferi o conteúdo: liberar exportação</button></div>
         <div class="form-grid-2">
           <FluxFormField label="Cabeçalho">
             <FluxFormInput
@@ -105,7 +107,7 @@
                 step="0.01"
                 :value="bar.pctChange"
                 placeholder="%"
-                @input="(e) => updateAirportBar(idx, { pctChange: Number((e.target as HTMLInputElement).value || 0) })"
+                @input="(e) => updateAirportBar(idx, { pctChange: (e.target as HTMLInputElement).value === '' ? undefined : Number((e.target as HTMLInputElement).value) })"
               />
               <FluxSecondaryButton
                 icon-leading="trash"
@@ -208,6 +210,7 @@
           icon-leading="download"
           label="Baixar PNG"
           size="small"
+          :disabled="slide.status !== 'ready'"
           @click="$emit('download-slide', slide)"
         />
       </div>
@@ -216,6 +219,7 @@
 </template>
 
 <script lang="ts" setup>
+import { computed } from 'vue';
 import {
   FluxBadge,
   FluxDivider,
@@ -238,6 +242,10 @@ const props = defineProps<{
   slide: StorySlide;
 }>();
 
+const uniqueSources = computed(() => props.slide.sources.filter((s,i,all) => all.findIndex(x => x.fileName===s.fileName&&x.page===s.page)===i));
+const canMarkReady = computed(() => !!props.slide.hero.trim() && props.slide.hero !== '—' && !!props.slide.subtitle.trim() && !!props.slide.body.trim() && !props.slide.missingData.includes(props.slide.body));
+function markReady(): void { if (canMarkReady.value) patch({ status:'ready',dataSource:'manual',missingData:[] }); }
+
 const emit = defineEmits<{
   update: [slide: StorySlide];
   'download-slide': [slide: StorySlide];
@@ -256,6 +264,7 @@ function patch(partial: Partial<StorySlide>): void {
     ...props.slide,
     ...partial,
     isEdited: true,
+    dataSource: 'manual',
   });
 }
 

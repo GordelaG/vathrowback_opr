@@ -27,12 +27,16 @@ async function draw(): Promise<void> {
   const el = canvasRef.value;
   if (!el) return;
   const token = ++renderToken;
-  await renderStoryToCanvas(el, props.slide, {
+  const buffer = document.createElement('canvas');
+  await renderStoryToCanvas(buffer, props.slide, {
     format: props.format,
     showSafeZones: props.showSafeZones,
     showStickerPreview: props.showStickerPreview,
   });
   if (token !== renderToken) return;
+  el.width = buffer.width;
+  el.height = buffer.height;
+  el.getContext('2d')?.drawImage(buffer, 0, 0);
 }
 
 onMounted(() => {

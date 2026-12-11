@@ -408,7 +408,7 @@ function drawAirportBarsChart(
 
     const ratio = item.movements / maxMov;
     const barW = Math.max(cfg.minBarW, Math.round(ratio * cfg.maxBarW));
-    const isPos = item.pctChange >= 0;
+    const isPos = item.pctChange === undefined || item.pctChange >= 0;
 
     ctx.fillStyle = isPos ? COLORS.accent : COLORS.red;
     drawRoundedRect(ctx, cfg.barX, cy - cfg.barH / 2, barW, cfg.barH, cfg.barH / 2);
@@ -421,6 +421,9 @@ function drawAirportBarsChart(
     const movX = cfg.barX + barW + 14;
     ctx.fillText(movText, movX, cy + 1);
     const movW = ctx.measureText(movText).width;
+
+    // A missing comparison is not zero growth. PDF rankings may contain only totals.
+    if (item.pctChange === undefined) return;
 
     const triX = movX + movW + 12;
     const triSize = 11;
@@ -1014,6 +1017,7 @@ export async function renderStoryToCanvas(
 }
 
 export async function renderSlideToBlob(slide: StorySlide, options: RenderOptions = {}): Promise<Blob> {
+  if (slide.status !== 'ready') throw new Error('Confira e complete os dados deste card antes de exportar.');
   const format: ArtFormat = options.format ?? 'instagram';
   const { width, height } = getFormatDimensions(format);
   const offscreen = document.createElement('canvas');

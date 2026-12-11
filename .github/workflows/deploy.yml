@@ -38,6 +38,9 @@ jobs:
       - name: Type check
         run: pnpm typecheck
 
+      - name: Test PDF parsing and card generation
+        run: pnpm test
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
