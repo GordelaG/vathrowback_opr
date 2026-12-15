@@ -186,7 +186,10 @@ function valueInRegion(page: PdfPageText, region: ReadRegion, unit: ReportMetric
   if (!token) return null;
   const value = parseReportNumber(token, unit);
   if (value === null || (unit === 'percent' && !region.key.includes('ChangePct') && (value < 0 || value > 100))) return null;
-  return { value, confidence: reading?.confidence ?? (words.length ? Math.min(...words.map(w => w.confidence)) : 0) };
+  let confidence = reading?.confidence ?? (words.length ? Math.min(...words.map(w => w.confidence)) : 0);
+  const original = parseReportNumber(words.map(w => w.text).join(' '), unit);
+  if (reading && original !== null && original !== value) confidence = 0;
+  return { value, confidence };
 }
 
 const EVENT_LABELS: Partial<Record<MetricId, string>> = {
@@ -235,6 +238,8 @@ export function parseReport(fileName: string, pages: PdfPageText[], id = crypto.
   if (kind === 'atc' || kind === 'coverage') report.warnings.push('As tabelas contêm apenas as linhas visíveis no PDF. Totais de um aeródromo não são calculados somando uma lista incompleta de posições.');
   if (kind === 'quality') report.warnings.push('A base de qualidade inclui sessões curtas e suspeitas; seu total não substitui as sessões da Visão geral.');
   if (!report.startDate) report.warnings.push('Este relatório não declara o período completo. Confira se pertence ao mesmo recorte da Visão geral.');
-  if (report.metrics.some(m => m.source.confidence < 80)) report.warnings.push('Há valores com baixa confiança de leitura. Confira-os no PDF antes de aplicar.');
+  const missingMetrics = METRIC_SPECS[kind].filter(s => !report.metrics.some(m => m.id === s.id));
+  if (missingMetrics.length) report.warnings.push(`Indicadores não lidos: ${missingMetrics.map(s => s.label).join(', ')}. Consulte o PDF; esses dados não serão preenchidos automaticamente.`);
+  if ([...report.metrics, ...report.positions, ...report.airports, ...report.routes].some(m => m.source.confidence < 80)) report.warnings.push('Há valores com baixa confiança ou divergência entre leituras. Confira-os no PDF antes de aplicar.');
   return report;
 }

@@ -1,64 +1,58 @@
 # VATBRZ Operações — Retrospectiva Studio
 
-Sistema oficial do Departamento de Operações da **VATSIM Brasil (`vatbrz`)** para coletar estatísticas direto da **API do StatSim** e gerar determinísticamente as **15 artes da Retrospectiva** nos formatos **Instagram Stories (`1080×1920`, 9:16)** e **Discord (`1920×1080`, 16:9)**.
+Importa relatórios PDF da atividade da VATSIM Brasil e preenche cards editáveis para Instagram (1080×1920) e Discord (1920×1080). A leitura acontece no navegador, com PDF.js e OCR Tesseract para páginas que são imagens.
 
-Construído seguindo integralmente o **VATBRZ Design System** (padrão visual do portal `vatbrz_web`), com tipografia **Ubuntu Sans** / **Ubuntu Sans Mono**, destaque oficial de Operações em **amarelo `#FEDF00`**, componentes **Flux UI (`@flux-ui/components`)** e deploy automático pronto para **GitHub Pages**.
+## Rodar localmente
 
-## Destaques
-
-- **Identidade visual padronizada (`vatbrz_web`)**:
-  - Paleta oficial (`--vat-navy` `#050a2d`, `--vat-blue-electric` `#010edb`, `--vat-yellow` `#fedf00`, rampa `--navy-50..950`) com suporte a **tema claro e escuro**.
-  - Tipografia **Ubuntu Sans** nas 15 artes (Instagram e Discord) e em toda a interface, mais **Ubuntu Sans Mono** em códigos ICAO, números tabulares e logs.
-- **Dois formatos na pré-visualização e exportação**:
-  - **Instagram (`1080×1920`)**: fundo reutilizável `public/assets/story-background.png` + texto tipográfico exato + zona segura Stories e simulação opcional de enquete.
-  - **Discord (`1920×1080`)**: fundo reutilizável `public/assets/discord-background.png` + layouts adaptados em 16:9 (centralizado, split 2 colunas no Slide 01 e split com foto diagonal no Slide 09) + simulação opcional de post em canal do Discord.
-- **Integração StatSim + Modo Híbrido GitHub Pages**:
-  - **Local (`pnpm dev`)**: API Node.js + SQLite nativo (`node:sqlite`) com sync dia a dia de `/Flights/Dates` e `/Atcsessions/Dates` usando `X-API-Key`.
-  - **GitHub Pages (estático)**: detecta automaticamente ausência de backend local, funciona 100% no navegador com salvamento em `localStorage`, carrega `public/data/retrospectiva.json` e permite **Exportar/Importar JSON** ou apontar para um backend local/remoto.
-
-## Como rodar localmente
+Use Node.js 22.13 ou superior e pnpm 9.
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-- **Interface (Estúdio)**: `http://localhost:5173`
-- **API Local StatSim**: `http://127.0.0.1:3470`
+Abra `http://localhost:5173`. Não há backend, banco de dados ou chave de API. Os arquivos de OCR são preparados automaticamente antes do desenvolvimento e do build; não são baixados de CDN durante a importação.
 
-## Publicação no GitHub Pages
+## Importação e publicação
 
-O repositório já inclui [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) e `public/.nojekyll`.
+1. Em **Importar PDFs**, selecione até sete relatórios do mesmo período: Visão geral, Tráfego, Controle ATC, Cobertura ATC, Equipe de controladores, Tendências e eventos e Qualidade dos dados. Limites: 50 MB e 40 páginas por arquivo.
+2. Confira os indicadores e abra as tabelas de aeroportos, posições e rotas. Os links mostram a página do PDF de origem. Corrija valores ou remova linhas ilegíveis.
+3. Confira as datas. A Visão geral fornece o período automaticamente; os demais relatórios podem exigir informação manual.
+4. Escolha **Manter os 15 temas originais** ou **15 temas dos relatórios**. A primeira opção deixa pendentes os temas sem dados suficientes. A segunda aproveita cobertura ATC, pilotos, equipe, dias de pico e qualidade.
+5. Marque a conferência e clique em **Aplicar aos 15 cards**. Isso recria a edição; exporte um backup antes se quiser preservar alterações anteriores.
+6. No Estúdio, ajuste textos e gráficos e escolha o formato. Exporte PNG individual ou ZIP dos cards prontos. Cards pendentes não são exportados; após preenchê-los manualmente, libere sua exportação no editor.
 
-1. Crie o repositório no GitHub e envie os arquivos na branch `main` ou `master`:
-   ```bash
-   git init
-   git add .
-   git commit -m "feat: VATBRZ Retrospectiva Studio"
-   git branch -M main
-   git remote add origin https://github.com/<seu-usuario>/<seu-repo>.git
-   git push -u origin main
-   ```
-2. No GitHub, abra **Settings → Pages** e em **Build and deployment → Source** selecione **GitHub Actions**.
-3. O workflow configura automaticamente `VITE_BASE_PATH=/<seu-repo>/`, valida TypeScript (`pnpm typecheck`), gera o bundle (`pnpm build`) e publica em `https://<seu-usuario>.github.io/<seu-repo>/`.
+**Salvar** guarda a edição neste navegador. **Backup JSON** permite transferir a edição entre computadores; **Restaurar backup** aceita arquivos desta versão. Os PDFs originais ficam disponíveis apenas durante a sessão de importação, sem serem enviados a um servidor. Dados antigos de versões anteriores não são importados automaticamente nem apagados.
 
-### Publicando novos dados do StatSim no GitHub Pages
+## Limites da leitura
 
-Após sincronizar o StatSim localmente e clicar em **Recalcular 15 Artes**:
+OCR pode confundir dígitos, mesmo com confiança alta. A conferência dos valores é obrigatória. Indicadores não reconhecidos são informados na tela e não viram zero. Gráficos sem rótulos numéricos e colunas cortadas não são usados para estimar quantidades.
 
-```bash
-pnpm export:pages-data
-git add public/data/retrospectiva.json
-git commit -m "chore: atualizar dados da Retrospectiva"
-git push
-```
+- O comparativo anual termina no último mês completo e usa filtros diferentes da Visão geral; seus totais permanecem separados.
+- “Dias de evento” no relatório são picos acima de 1,5× a mediana dos 28 dias anteriores, não eventos oficiais da divisão.
+- As tabelas exportadas mostram apenas parte dos registros. O sistema não calcula totais de aeródromos somando listas incompletas de posições.
+- Relatórios de anos diferentes são bloqueados. Quando um PDF não declara seu período, cabe à pessoa que importa confirmar o recorte.
+- Conteúdo dos PDFs é tratado como dados. O leitor reconhece títulos, indicadores e tabelas; não executa instruções presentes nos documentos.
 
-## Comandos
+## Desenvolvimento
 
-| Comando | O que faz |
+| Comando | Uso |
 | --- | --- |
-| `pnpm dev` | Inicia API StatSim local (`3470`) + Frontend Vite (`5173`) |
-| `pnpm typecheck` | Valida TypeScript do frontend (`vue-tsc`) e backend (`tsc`) |
-| `pnpm build` | Gera build estático em `dist/` (suporta `VITE_BASE_PATH`) |
-| `pnpm export:pages-data` | Exporta edição do SQLite local para `public/data/retrospectiva.json` |
-| `pnpm preview` | Pré-visualiza o build de produção `dist/` |
+| `pnpm dev` | Prepara OCR e inicia o Vite |
+| `pnpm typecheck` | Valida TypeScript e componentes Vue |
+| `pnpm test` | Testa parsing, cancelamento, geração de cards e backups |
+| `pnpm build` | Prepara OCR e gera o site estático em `dist/` |
+| `pnpm preview` | Serve o build localmente |
+
+O workflow `.github/workflows/deploy.yml` executa as verificações e publica no GitHub Pages. `VITE_BASE_PATH` configura o subdiretório do site. Os recursos de OCR são gerados em `public/ocr/` e incluídos no build, mas não versionados.
+
+Arquivos principais:
+
+- `src/lib/pdfImport.ts`: leitura do PDF, OCR, progresso e cancelamento.
+- `src/lib/reportParser.ts`: identificação dos sete modelos e extração de indicadores/células.
+- `src/lib/reportSlides.ts`: composição dos cards e validação do lote.
+- `src/components/PdfImportView.vue`: upload e conferência dos dados.
+- `src/lib/editionStorage.ts`: salvamento e validação dos backups.
+- `src/lib/storyRenderer.ts`: renderização e exportação das imagens.
+
+O parser segue os modelos fornecidos. Alterações nos títulos ou na estrutura dos relatórios podem exigir atualizar as regras e seus testes.

@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { abortable } from '../src/lib/abortable';
 import assert from 'node:assert/strict';
 import { identifyReport, parseReport, parseReportNumber } from '../src/lib/reportParser';
 import { buildSlidesFromReports, createEmptyState, validateReportBatch } from '../src/lib/reportSlides';
@@ -7,6 +8,13 @@ import type { ImportedReport, MetricId, PdfPageText, PdfWord, ReportKind, Report
 import type { PeriodConfig } from '../shared/types';
 
 const config: PeriodConfig = { year:2026,startDate:'2026-01-01',endDate:'2026-12-09',sourceLabel:'VATSIM Brasil (PDF)' };
+test('cancellation settles even if the OCR job never settles', async () => {
+ const controller = new AbortController();
+ const pending = abortable(new Promise<void>(() => {}), controller.signal);
+ controller.abort();
+ await assert.rejects(pending, { name: 'AbortError' });
+ await assert.rejects(abortable(Promise.resolve(1), controller.signal), {name:'AbortError'});
+});
 const source: SourceReference = {reportId:'sample',fileName:'relatorio.pdf',page:1,label:'Indicador',method:'ocr',confidence:95};
 function metric(id:MetricId,value:number,unit:ReportMetric['unit']='count'):ReportMetric {return {id,value,unit,label:id,source};}
 function report(kind:ReportKind,metrics:ReportMetric[]=[]):ImportedReport {return {id:kind,fileName:`${kind}.pdf`,kind,pages:1,method:'ocr',metrics,airports:[],positions:[],routes:[],warnings:[]};}
@@ -60,6 +68,15 @@ test('traffic airport tables with clipped columns do not become invented totals'
 test('missing numeric values stay absent instead of becoming zero',()=>{
  const p=page('Qualidade dos dados');p.words=words('SESSÕES DE ATC CURTAS SUSPEITAS',50,150);
  assert.deepEqual(parseReport('qualidade.pdf',[p]).metrics,[]);
+});
+
+test('disagreeing OCR passes are flagged even if the crop reports high confidence',()=>{
+ const p=page('Qualidade dos dados');
+ p.method='ocr';p.words=[...words('CURTAS',50,150),...words('71%',50,170,24)];
+ p.readings={'metric:shortSessionsPct':{text:'11%',confidence:96}};
+ const result=parseReport('quality.pdf',[p]);
+ assert.equal(result.metrics[0].source.confidence,0);
+ assert.ok(result.warnings.some(w=>w.includes('divergência')));
 });
 
 test('full report set fills 15 adapted cards without mixing annual and overview scopes',()=>{

@@ -62,7 +62,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import JSZip from 'jszip';
 import { FluxBadge, FluxIcon, FluxNotice, FluxPane, FluxPaneFooter, FluxPaneHeader, FluxRoot, FluxSecondaryButton, FluxToggle, showSnackbar } from '@flux-ui/components';
 import type { ArtFormat, RetrospectivaState, StorySlide } from '@shared/types';
@@ -118,6 +118,7 @@ async function exportAllZip() {
 function saveEdition() { try {saveEditionLocally(state.value);dirty.value=false;showSnackbar({color:'success',message:'Edição salva neste navegador.'});} catch(err) {showSnackbar({color:'danger',message:String(err)});} }
 function applyImportedState(imported:RetrospectivaState) {
   state.value=imported;activeSlideId.value=imported.slides[0].id;dirty.value=true;activeView.value='studio';
+  void nextTick(() => window.scrollTo({ top: 0 }));
   try {saveEditionLocally(imported);dirty.value=false;showSnackbar({color:'success',message:`${readySlides.value.length} cards preenchidos. Edição salva no navegador.`});}
   catch(err) {showSnackbar({color:'warning',message:`Os cards foram aplicados, mas não salvos. ${String(err)}`});}
 }

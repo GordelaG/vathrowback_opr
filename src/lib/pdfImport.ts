@@ -2,6 +2,7 @@ import type { Worker, PSM } from 'tesseract.js';
 import type { ImportedReport, PdfPageText, PdfWord, ReadRegion } from '../../shared/reports';
 import { identifyReport, parseReport, planReadRegions } from './reportParser';
 import { assetUrl } from './assets';
+import { abortable } from './abortable';
 
 export interface ImportProgress { fileName: string; fileIndex: number; fileCount: number; page: number; pages: number; message: string; }
 export interface ImportResult { reports: ImportedReport[]; errors: string[]; }
@@ -54,7 +55,7 @@ export async function importPdfFiles(files: File[], onProgress: (progress: Impor
         if (!new TextDecoder().decode(bytes.slice(0, 1024)).includes('%PDF-')) throw new Error('O arquivo não possui uma estrutura PDF válida.');
         const loading = pdfjs.getDocument({ data: bytes, useWasm: true, standardFontDataUrl: assetUrl('ocr/standard_fonts/'), cMapUrl: assetUrl('ocr/cmaps/'), cMapPacked: true, wasmUrl: assetUrl('ocr/wasm/') });
         activePdf = loading;
-        const doc = await loading.promise;
+        const doc = await abortable(loading.promise, signal);
         checkAbort();
         if (doc.numPages > MAX_PAGES) throw new Error(`O relatório excede o limite de ${MAX_PAGES} páginas.`);
         const pages: PdfPageText[] = [];
@@ -88,15 +89,20 @@ export async function importPdfFiles(files: File[], onProgress: (progress: Impor
             notify(n, doc.numPages, 'Lendo imagem com OCR');
             if (!ocrWorker) {
               const { createWorker } = await import('tesseract.js');
-              ocrWorker = await createWorker('por+eng', 1, { workerPath: assetUrl('ocr/worker.min.js'), corePath: assetUrl('ocr/'), langPath: assetUrl('ocr/'), workerBlobURL: false });
+              ocrWorker = await abortable(createWorker('por+eng', 1, { workerPath: assetUrl('ocr/worker.min.js'), corePath: assetUrl('ocr/'), langPath: assetUrl('ocr/'), workerBlobURL: false }).then(worker => {
+                if (signal.aborted) void worker.terminate();
+                return worker;
+              }), signal);
               checkAbort();
             }
             canvas = document.createElement('canvas');
             canvas.width = Math.ceil(viewport.width);
             canvas.height = Math.ceil(viewport.height);
             await page.render({ canvas, viewport }).promise;
-            await ocrWorker.setParameters({ tessedit_pageseg_mode: '3' as PSM, tessedit_char_whitelist: '', preserve_interword_spaces: '1', user_defined_dpi: String(Math.round(72 * scale)) });
-            const { data } = await ocrWorker.recognize(canvas, {}, { text: true, blocks: true });
+            const reader = ocrWorker;
+            if (!reader) throw new DOMException('Importação cancelada.', 'AbortError');
+            await abortable(reader.setParameters({ tessedit_pageseg_mode: '3' as PSM, tessedit_char_whitelist: '', preserve_interword_spaces: '1', user_defined_dpi: String(Math.round(72 * scale)) }), signal);
+            const { data } = await abortable(reader.recognize(canvas, {}, { text: true, blocks: true }), signal);
             checkAbort();
             const words = (data.blocks ?? []).flatMap(b => b.paragraphs.flatMap(p => p.lines.flatMap(l => l.words.map(w => ({ text: w.text, confidence: w.confidence, ...w.bbox })))));
             extracted = { page: n, width: viewport.width, height: viewport.height, text: data.text, words, method: 'ocr', readings: {} };
@@ -106,11 +112,11 @@ export async function importPdfFiles(files: File[], onProgress: (progress: Impor
           if (n === 1 && !kind) throw new Error('Modelo não reconhecido. Envie um dos relatórios da VATSIM Brasil.');
           if (canvas && ocrWorker && kind) {
             notify(n, doc.numPages, 'Conferindo células numéricas');
-            await ocrWorker.setParameters({ tessedit_pageseg_mode: '7' as PSM, tessedit_char_whitelist: '0123456789.,%+-', preserve_interword_spaces: '0' });
+            await abortable(ocrWorker.setParameters({ tessedit_pageseg_mode: '7' as PSM, tessedit_char_whitelist: '0123456789.,%+-', preserve_interword_spaces: '0' }), signal);
             for (const region of planReadRegions(kind, extracted)) {
               checkAbort();
               const crop = prepareNumberImage(canvas, region);
-              const { data } = await ocrWorker.recognize(crop, {}, { text: true });
+              const { data } = await abortable(ocrWorker.recognize(crop, {}, { text: true }), signal);
               extracted.readings![region.key] = { text: data.text.trim(), confidence: data.confidence };
               crop.width = crop.height = 0;
             }
