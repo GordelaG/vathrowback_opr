@@ -5,7 +5,7 @@
         <div class="header-accent-line" aria-hidden="true" />
         <div class="nav-row">
           <div class="brand-group">
-            <img class="brand-logo" :src="assetUrl(isDark ? 'assets/vatbrz-logo-yellow.svg' : 'assets/vatbrz-logo-blue.svg')" alt="VATBRZ" />
+            <img class="brand-logo" :src="assetUrl(isDark ? 'assets/vatbrz-logo.svg' : 'assets/vatbrz-logo-blue.svg')" alt="VATBRZ" />
             <span class="dept-pill"><span class="dept-dot" aria-hidden="true" />Operações</span>
           </div>
           <nav class="desktop-nav" aria-label="Navegação do estúdio">
@@ -48,7 +48,7 @@
             <FluxSecondaryButton icon-leading="download" label="Baixar PNG" size="small" :disabled="activeSlide.status !== 'ready'" @click="downloadSingleSlide(activeSlide)" />
           </div>
           <FluxNotice v-if="activeSlide.status === 'pending'" color="warning" title="Este card precisa de dados" :message="activeSlide.missingData.join(' ')" is-fluid />
-          <div v-if="artFormat === 'discord' && showDiscordMockup" class="discord-mockup-shell"><div class="discord-mockup-channel"># anuncios-vatbrz</div><div class="discord-mockup-msg"><div class="discord-mockup-avatar"><img :src="assetUrl('assets/vatbrz-logo-yellow.svg')" alt="" /></div><div class="discord-mockup-body"><div class="discord-mockup-author">VATSIM Brasil <span class="discord-mockup-badge">OFICIAL</span></div><div class="discord-mockup-text">{{ activeSlide.header }}</div><div class="discord-mockup-embed"><StoryCanvas :slide="activeSlide" format="discord" /></div></div></div></div>
+          <div v-if="artFormat === 'discord' && showDiscordMockup" class="discord-mockup-shell"><div class="discord-mockup-channel"># anuncios-vatbrz</div><div class="discord-mockup-msg"><div class="discord-mockup-avatar"><img :src="assetUrl('assets/vatbrz-logo.svg')" alt="" /></div><div class="discord-mockup-body"><div class="discord-mockup-author">VATSIM Brasil <span class="discord-mockup-badge">OFICIAL</span></div><div class="discord-mockup-text">{{ activeSlide.header }}</div><div class="discord-mockup-embed"><StoryCanvas :slide="activeSlide" format="discord" /></div></div></div></div>
           <div v-else class="stage-canvas-frame" :class="{ 'is-discord': artFormat === 'discord' }"><StoryCanvas :slide="activeSlide" :format="artFormat" :show-safe-zones="artFormat === 'instagram' && showSafeZones" :show-sticker-preview="artFormat === 'instagram' && showStickerPreview" /></div>
           <div v-if="artFormat === 'instagram'" class="stage-controls-row"><label class="toggle-chip"><FluxToggle v-model="showSafeZones" /><span>Zona segura Stories</span></label><label class="toggle-chip"><FluxToggle v-model="showStickerPreview" /><span>Simular adesivo</span></label></div>
           <div v-else class="stage-controls-row"><label class="toggle-chip"><FluxToggle v-model="showDiscordMockup" /><span>Simular post no Discord</span></label></div>

@@ -28,7 +28,7 @@ Abra `http://localhost:5173`. Não há backend, banco de dados ou chave de API. 
 
 OCR pode confundir dígitos, mesmo com confiança alta. A conferência dos valores é obrigatória. Indicadores não reconhecidos são informados na tela e não viram zero. Gráficos sem rótulos numéricos e colunas cortadas não são usados para estimar quantidades.
 
-- O comparativo anual termina no último mês completo e usa filtros diferentes da Visão geral; seus totais permanecem separados.
+- Os cards geram apenas indicadores do ano vigente, sem comparações com o ano anterior.
 - “Dias de evento” no relatório são picos acima de 1,5× a mediana dos 28 dias anteriores, não eventos oficiais da divisão.
 - As tabelas exportadas mostram apenas parte dos registros. O sistema não calcula totais de aeródromos somando listas incompletas de posições.
 - Relatórios de anos diferentes são bloqueados. Quando um PDF não declara seu período, cabe à pessoa que importa confirmar o recorte.

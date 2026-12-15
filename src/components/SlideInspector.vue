@@ -286,7 +286,7 @@ function removeAirportBar(idx: number): void {
 }
 
 function addAirportBar(): void {
-  const list = [...(props.slide.airportBars ?? []), { icao: 'SBXX', movements: 1000, pctChange: 10 }];
+  const list = [...(props.slide.airportBars ?? []), { icao: 'SBXX', movements: 1000 }];
   patch({ airportBars: list });
 }
 

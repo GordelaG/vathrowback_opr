@@ -67,7 +67,7 @@ export async function preloadStoryAssets(extraPhotos: string[] = []): Promise<vo
   const urls = [
     'assets/story-background.png',
     'assets/discord-background.png',
-    'assets/vatbrz-logo-yellow.svg',
+    'assets/vatbrz-logo.svg',
     'assets/default-airport-apron.jpg',
     ...extraPhotos,
   ].filter(Boolean);
@@ -369,7 +369,7 @@ async function drawVatbrzLogo(
   width: number,
 ): Promise<void> {
   try {
-    const logo = await loadImage('/assets/vatbrz-logo-yellow.svg');
+    const logo = await loadImage('assets/vatbrz-logo.svg');
     const height = Math.round(width * (167 / 501));
     ctx.drawImage(logo, x, y, width, height);
   } catch {

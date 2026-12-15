@@ -79,24 +79,31 @@ test('disagreeing OCR passes are flagged even if the crop reports high confidenc
  assert.ok(result.warnings.some(w=>w.includes('divergência')));
 });
 
-test('full report set fills 15 adapted cards without mixing annual and overview scopes',()=>{
+test('full report set fills 15 adapted cards with single-year metrics and no YoY comparisons',()=>{
  const reports=fullReports();assert.deepEqual(validateReportBatch(reports,config),[]);
  const state=buildSlidesFromReports({reports,reviewed:true,importedAt:'2026-12-10T00:00:00Z'},config,'reports');
  assert.equal(state.slides.length,15);assert.equal(state.slides.filter(s=>s.status==='ready').length,15);
  assert.equal(state.slides.find(s=>s.id==='total-atc-hours')?.hero,'4.836');
  assert.equal(state.slides.find(s=>s.id==='total-aerodrome-movements')?.hero,'190.473');
- assert.match(state.slides.find(s=>s.id==='annual-flight-growth')!.body,/108\.739/);
+ assert.equal(state.slides.find(s=>s.id==='total-flights')?.hero,'111.025');
+ assert.match(state.slides.find(s=>s.id==='total-flights')!.body,/79\.448/);
+ assert.match(state.slides.find(s=>s.id==='total-flights')!.body,/31\.577/);
  assert.match(state.slides.find(s=>s.id==='event-peak-days')!.body,/dias de pico/);
  assert.ok(state.slides.every(s=>s.sources.length>0));
+ assert.ok(state.slides.every(s=>!/2025|ano anterior|ano passado|comparativo anual/i.test(`${s.hero} ${s.subtitle} ${s.body} ${s.footnote}`)));
  assert.ok(state.slides.find(s=>s.id==='top-airports')!.airportBars!.every(b=>b.pctChange===undefined));
 });
 
-test('original topics retain unsupported cards as pending, without historic preset data',()=>{
+test('original topics fill single-year cards and retain only unsupported ones as pending',()=>{
  const state=buildSlidesFromReports({reports:fullReports(),reviewed:true,importedAt:''},config,'original');
- for(const id of ['top-airports-growth','fastest-growing-airport','top-international-pair','top-aircraft-hub','avg-movements-per-event','event-movements-growth','fastest-growing-tower-se','most-controlled-aerodrome']){
+ for(const id of ['top-international-pair','top-aircraft-hub','avg-movements-per-event','most-controlled-aerodrome']){
   const slide=state.slides.find(s=>s.id===id)!;assert.equal(slide.status,'pending');assert.equal(slide.hero,'—');assert.ok(slide.missingData.length);
  }
+ assert.equal(state.slides.find(s=>s.id==='top-airports')?.hero,'TOP 2');
+ assert.equal(state.slides.find(s=>s.id==='top-tower-se')?.hero,'SBGR');
+ assert.equal(state.slides.find(s=>s.id==='total-flights')?.hero,'111.025');
  assert.equal(state.slides.find(s=>s.id==='busiest-airport')?.hero,'SBGR');
+ assert.ok(state.slides.every(s=>!/2025|ano anterior|ano passado|comparativo anual/i.test(`${s.hero} ${s.subtitle} ${s.body} ${s.footnote}`)));
 });
 
 test('unreviewed and empty imports cannot mark any card ready',()=>{
