@@ -397,6 +397,7 @@ html[dark] .eyebrow {
 .slide-item {
   width: 100%;
   text-align: left;
+  text-decoration: none;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -851,11 +852,13 @@ html[dark] .token-btn.is-red {
 }
 
 .gallery-thumb {
+  display: block;
   width: 100%;
   aspect-ratio: 9 / 16;
   border-radius: var(--radius-control);
   overflow: hidden;
   cursor: pointer;
+  text-decoration: none;
   background: var(--vat-navy);
 }
 
@@ -875,6 +878,14 @@ html[dark] .token-btn.is-red {
   justify-content: space-between;
   gap: 8px;
   padding: 2px 2px 0;
+}
+
+.gallery-card-actions,
+.stage-export-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .gallery-card-meta {

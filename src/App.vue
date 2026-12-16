@@ -17,7 +17,7 @@
             <button
               class="nav-tab"
               :class="{ 'is-active': activeView === 'studio' }"
-              @click="activeView = 'studio'"
+              @click="switchView('studio')"
             >
               <FluxIcon name="wand-magic-sparkles" :size="14" />
               <span>Estúdio ({{ edition.slides.length }})</span>
@@ -25,7 +25,7 @@
             <button
               class="nav-tab"
               :class="{ 'is-active': activeView === 'gallery' }"
-              @click="activeView = 'gallery'"
+              @click="switchView('gallery')"
             >
               <FluxIcon name="grip" :size="14" />
               <span>Galeria</span>
@@ -119,19 +119,21 @@
               subtitle="Edição manual direta"
             />
             <div class="slide-rail-list">
-              <button
+              <a
                 v-for="slide in edition.slides"
                 :key="slide.id"
+                :href="slideDirectHref(slide)"
                 class="slide-item"
                 :class="{ 'is-active': slide.id === activeSlide.id }"
-                @click="activeSlideId = slide.id"
+                :aria-current="slide.id === activeSlide.id ? 'page' : undefined"
+                @click="onSlideLinkClick($event, slide.id)"
               >
                 <span class="slide-index">{{ String(slide.order).padStart(2, '0') }}</span>
                 <div class="slide-item-info">
                   <span class="slide-item-title">{{ slide.shortLabel }}</span>
                   <span class="slide-item-hero mono">{{ slideSummaryBadge(slide) }}</span>
                 </div>
-              </button>
+              </a>
             </div>
             <FluxPaneFooter>
               <FluxSecondaryButton
@@ -172,25 +174,34 @@
               <button
                 class="format-choice"
                 :class="{ selected: artFormat === 'instagram' }"
-                @click="artFormat = 'instagram'"
+                @click="setFormat('instagram')"
               >
                 Instagram
               </button>
               <button
                 class="format-choice"
                 :class="{ selected: artFormat === 'discord' }"
-                @click="artFormat = 'discord'"
+                @click="setFormat('discord')"
               >
                 Discord
               </button>
             </div>
 
-            <FluxSecondaryButton
-              icon-leading="download"
-              :label="`Baixar ${slideExportFilename(activeSlide)}`"
-              size="small"
-              @click="downloadSingleSlide(activeSlide)"
-            />
+            <div class="stage-export-actions">
+              <FluxSecondaryButton
+                icon-leading="link"
+                label="Copiar link"
+                size="small"
+                @click="copySlideLink(activeSlide)"
+              />
+              <FluxSecondaryButton
+                icon-leading="download"
+                :label="`Baixar ${String(activeSlide.order).padStart(2, '0')}.png`"
+                :title="slideExportFilename(activeSlide)"
+                size="small"
+                @click="downloadSingleSlide(activeSlide)"
+              />
+            </div>
           </div>
 
           <div v-if="artFormat === 'discord' && showDiscordMockup" class="discord-mockup-shell">
@@ -252,8 +263,10 @@
         :meta="edition.meta"
         :format="artFormat"
         :exporting-zip="exportingZip"
-        @update:format="artFormat = $event"
+        :slide-href="slideDirectHref"
+        @update:format="setFormat"
         @select-slide="openSlide"
+        @copy-link="copySlideLink"
         @download-slide="downloadSingleSlide"
         @export-zip="exportZip"
       />
@@ -273,7 +286,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import JSZip from 'jszip';
 import {
   FluxBadge,
@@ -292,19 +305,17 @@ import type { ArtFormat, EditionMeta, InfographicSlide, StudioEdition } from '@s
 import { assetUrl } from '@/lib/assets';
 import { clearLocalEdition, loadEditionLocally, parseEditionJson, saveEditionLocally } from '@/lib/editionStorage';
 import { preloadInfographicAssets, renderInfographicToBlob } from '@/lib/infographicRenderer';
+import { buildStudioUrl, copyTextToClipboard, resolveRouteFromUrl } from '@/lib/slideLinks';
 import StoryCanvas from '@/components/StoryCanvas.vue';
 import SlideInspector from '@/components/SlideInspector.vue';
 import GalleryView from '@/components/GalleryView.vue';
 
-const params = new URLSearchParams(location.search);
-const activeView = ref<'studio' | 'gallery'>(params.get('view') === 'gallery' ? 'gallery' : 'studio');
 const edition = ref<StudioEdition>(loadEditionLocally());
-const activeSlideId = ref<string>(
-  edition.value.slides.some((s) => s.id === params.get('slide'))
-    ? (params.get('slide') as string)
-    : edition.value.slides[0].id,
-);
-const artFormat = ref<ArtFormat>(params.get('format') === 'discord' ? 'discord' : 'instagram');
+const initialRoute = resolveRouteFromUrl(edition.value.slides, location.search, location.hash);
+const params = new URLSearchParams(location.search);
+const activeView = ref<'studio' | 'gallery'>(initialRoute.view);
+const activeSlideId = ref<string>(initialRoute.slideId);
+const artFormat = ref<ArtFormat>(initialRoute.format);
 const showSafeZones = ref(false);
 const showDiscordMockup = ref(false);
 const exportingZip = ref(false);
@@ -340,15 +351,97 @@ const activeIndex = computed(() =>
 );
 const activeSlide = computed(() => edition.value.slides[activeIndex.value] ?? edition.value.slides[0]);
 
+function slideDirectHref(slide: InfographicSlide, format: ArtFormat = artFormat.value): string {
+  return buildStudioUrl(window.location.href, {
+    view: 'studio',
+    slide,
+    format,
+    preserveTheme: false,
+  });
+}
+
+function syncBrowserUrl(mode: 'push' | 'replace' = 'replace'): void {
+  const nextUrl = buildStudioUrl(window.location.href, {
+    view: activeView.value,
+    slide: activeSlide.value,
+    format: artFormat.value,
+    preserveTheme: true,
+  });
+  if (nextUrl !== window.location.href) {
+    if (mode === 'push') {
+      window.history.pushState(null, '', nextUrl);
+    } else {
+      window.history.replaceState(null, '', nextUrl);
+    }
+  }
+  updateDocumentTitle();
+}
+
+function updateDocumentTitle(): void {
+  if (activeView.value === 'gallery') {
+    document.title = `Galeria · VATBRZ Infográficos ${edition.value.meta.year}`;
+  } else {
+    const num = String(activeSlide.value.order).padStart(2, '0');
+    document.title = `${num} · ${activeSlide.value.shortLabel} · VATBRZ ${edition.value.meta.year}`;
+  }
+}
+
+function selectSlide(id: string): void {
+  activeSlideId.value = id;
+  activeView.value = 'studio';
+  syncBrowserUrl('push');
+}
+
+function onSlideLinkClick(e: MouseEvent, id: string): void {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+  e.preventDefault();
+  selectSlide(id);
+}
+
+function switchView(view: 'studio' | 'gallery'): void {
+  activeView.value = view;
+  syncBrowserUrl('push');
+}
+
+function setFormat(format: ArtFormat): void {
+  artFormat.value = format;
+  syncBrowserUrl('replace');
+}
+
 function goRelative(delta: number): void {
   const next = edition.value.slides[activeIndex.value + delta];
-  if (next) activeSlideId.value = next.id;
+  if (next) selectSlide(next.id);
 }
 
 function openSlide(id: string): void {
-  activeSlideId.value = id;
-  activeView.value = 'studio';
+  selectSlide(id);
 }
+
+async function copySlideLink(slide: InfographicSlide): Promise<void> {
+  const url = slideDirectHref(slide);
+  const copied = await copyTextToClipboard(url);
+  if (copied) {
+    showSnackbar({
+      color: 'success',
+      message: `Link direto copiado: ${String(slide.order).padStart(2, '0')} · ${slide.shortLabel}`,
+    });
+  } else {
+    showSnackbar({ color: 'danger', message: 'Não foi possível copiar o link automaticamente.' });
+  }
+}
+
+function onPopState(): void {
+  const resolved = resolveRouteFromUrl(edition.value.slides, window.location.search, window.location.hash);
+  activeView.value = resolved.view;
+  activeSlideId.value = resolved.slideId;
+  artFormat.value = resolved.format;
+  updateDocumentTitle();
+}
+
+watch(
+  () => [activeSlide.value.slug, edition.value.meta.year],
+  () => syncBrowserUrl('replace'),
+);
 
 function updateMeta(partial: Partial<EditionMeta>): void {
   edition.value = {
@@ -478,10 +571,13 @@ function onKeyDown(e: KeyboardEvent): void {
 
 onMounted(() => {
   void preloadInfographicAssets();
+  syncBrowserUrl('replace');
   window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('popstate', onPopState);
 });
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeyDown);
+  window.removeEventListener('popstate', onPopState);
 });
 </script>

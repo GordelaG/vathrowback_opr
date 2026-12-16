@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createDefaultEdition } from '../shared/defaultEdition';
 import { formatFooterLine, formatHoursBR, formatIntBR, formatPctBR, slideExportFilename } from '../shared/format';
 import { parseEditionJson, validateEdition } from '../src/lib/editionStorage';
+import { buildStudioUrl, resolveRouteFromUrl } from '../src/lib/slideLinks';
 
 test('default edition contains 11 numbered minimalist infographics with zero YoY comparisons', () => {
   const edition = createDefaultEdition();
@@ -58,4 +59,29 @@ test('edition JSON backup round-trip preserves all 11 infographics and rejects i
   assert.throws(() => parseEditionJson('{invalid'), /JSON válido/);
   assert.throws(() => validateEdition({ schemaVersion: 2, slides: [] }), /v3/);
   assert.throws(() => validateEdition({ schemaVersion: 3, meta: { year: 1990, periodLabel: '', sourceLabel: '' }, slides: [] }), /ano/);
+});
+
+test('per-slide shareable links build clean URLs and resolve by slug, id, number, or hash', () => {
+  const edition = createDefaultEdition();
+  const training = edition.slides.find((s) => s.id === 'training')!;
+
+  const igUrl = buildStudioUrl('https://gordelag.github.io/vathrowback_opr/', {
+    view: 'studio',
+    slide: training,
+    format: 'instagram',
+  });
+  assert.equal(igUrl, 'https://gordelag.github.io/vathrowback_opr/?slide=departamento-de-treinamento');
+
+  const dcUrl = buildStudioUrl('https://gordelag.github.io/vathrowback_opr/', {
+    view: 'studio',
+    slide: training,
+    format: 'discord',
+  });
+  assert.equal(dcUrl, 'https://gordelag.github.io/vathrowback_opr/?slide=departamento-de-treinamento&format=discord');
+
+  assert.equal(resolveRouteFromUrl(edition.slides, '?slide=departamento-de-treinamento').slideId, 'training');
+  assert.equal(resolveRouteFromUrl(edition.slides, '?slide=training&format=discord').format, 'discord');
+  assert.equal(resolveRouteFromUrl(edition.slides, '?slide=11').slideId, 'training');
+  assert.equal(resolveRouteFromUrl(edition.slides, '', '#/departamento-de-treinamento').slideId, 'training');
+  assert.equal(resolveRouteFromUrl(edition.slides, '?view=gallery').view, 'gallery');
 });

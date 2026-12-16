@@ -50,13 +50,14 @@
 
     <div class="gallery-grid" :class="{ 'is-discord': format === 'discord' }">
       <div v-for="slide in filteredSlides" :key="slide.id" class="gallery-card">
-        <div
+        <a
+          :href="slideHref(slide)"
           class="gallery-thumb"
           :class="{ 'is-discord': format === 'discord' }"
-          @click="$emit('select-slide', slide.id)"
+          @click="onThumbClick($event, slide.id)"
         >
           <StoryCanvas :slide="slide" :meta="meta" :format="format" />
-        </div>
+        </a>
         <div class="gallery-card-footer">
           <div class="gallery-card-meta">
             <span class="gallery-card-title">
@@ -64,11 +65,20 @@
             </span>
             <span class="gallery-card-sub mono">{{ slideSummaryBadge(slide) }}</span>
           </div>
-          <FluxSecondaryButton
-            icon-leading="download"
-            size="small"
-            @click="$emit('download-slide', slide)"
-          />
+          <div class="gallery-card-actions">
+            <FluxSecondaryButton
+              icon-leading="link"
+              aria-label="Copiar link direto deste infográfico"
+              size="small"
+              @click="$emit('copy-link', slide)"
+            />
+            <FluxSecondaryButton
+              icon-leading="download"
+              aria-label="Baixar PNG"
+              size="small"
+              @click="$emit('download-slide', slide)"
+            />
+          </div>
         </div>
       </div>
     </div>
@@ -92,14 +102,22 @@ const props = defineProps<{
   meta: EditionMeta;
   format: ArtFormat;
   exportingZip: boolean;
+  slideHref: (slide: InfographicSlide) => string;
 }>();
 
-defineEmits<{
+const emit = defineEmits<{
   'select-slide': [id: string];
+  'copy-link': [slide: InfographicSlide];
   'download-slide': [slide: InfographicSlide];
   'export-zip': [target: ArtFormat | 'both'];
   'update:format': [format: ArtFormat];
 }>();
+
+function onThumbClick(e: MouseEvent, id: string): void {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+  e.preventDefault();
+  emit('select-slide', id);
+}
 
 const categoryFilter = ref<string>('all');
 
