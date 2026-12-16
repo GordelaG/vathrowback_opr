@@ -377,6 +377,20 @@ async function drawVatbrzLogo(
   }
 }
 
+function drawBottomAccentBar(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+): void {
+  const barHeight = 27;
+  const y = height - barHeight;
+  const grad = ctx.createLinearGradient(0, y + barHeight / 2, width, y + barHeight / 2);
+  grad.addColorStop(0, '#10C658');
+  grad.addColorStop(1, '#EAC315');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, y, width, barHeight);
+}
+
 function drawAirportBarsChart(
   ctx: CanvasRenderingContext2D,
   slide: StorySlide,
@@ -766,7 +780,10 @@ async function renderInstagramStory(
     });
   }
 
-  // 8. Optional preview-only overlays
+  // 8. Bottom green-to-yellow brand accent bar
+  drawBottomAccentBar(ctx, STORY_WIDTH, STORY_HEIGHT);
+
+  // 9. Optional preview-only overlays
   if (options.showStickerPreview && slide.layout === 'centered') {
     drawStickerMockup(ctx, slide);
   }
@@ -855,6 +872,7 @@ async function renderDiscordPost(
       movFont: 29,
       pctFont: 28,
     });
+    drawBottomAccentBar(ctx, DISCORD_WIDTH, DISCORD_HEIGHT);
     return;
   }
 
@@ -928,7 +946,8 @@ async function renderDiscordPost(
       fontSize: 22,
     });
 
-    await drawVatbrzLogo(ctx, leftX, 956, 255);
+    await drawVatbrzLogo(ctx, leftX, 938, 255);
+    drawBottomAccentBar(ctx, DISCORD_WIDTH, DISCORD_HEIGHT);
     return;
   }
 
@@ -986,7 +1005,8 @@ async function renderDiscordPost(
   ctx.fillText(slide.footnote, cx, footnoteY);
 
   // Bottom Centered VATBRZ Logo
-  await drawVatbrzLogo(ctx, cx - 165, 912, 330);
+  await drawVatbrzLogo(ctx, cx - 165, 900, 330);
+  drawBottomAccentBar(ctx, DISCORD_WIDTH, DISCORD_HEIGHT);
 }
 
 export async function renderStoryToCanvas(

@@ -13,6 +13,10 @@
     <mask id="logoMask" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="501" height="167">
       <path d="M501 0H0V166.532H501V0Z" fill="white"/>
     </mask>
+    <linearGradient id="paint0_linear_4820_2" x1="0" y1="1906.5" x2="1080" y2="1906.5" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#10C658"/>
+      <stop offset="1" stop-color="#EAC315"/>
+    </linearGradient>
   </defs>
 
   <g clip-path="url(#storyFrame)">
@@ -50,5 +54,8 @@
         <path d="M396.023 144.373L438.959 72.5118V69.46H368.89C368.825 76.167 368.76 82.874 368.695 89.5809H405.905L362.968 161.442V164.494H436.09L439.323 144.373H396.023Z" fill="white"/>
       </g>
     </g>
+
+    <!-- Bottom Green-to-Yellow Brand Accent Bar -->
+    <rect x="0" y="1893" width="1080" height="27" fill="url(#paint0_linear_4820_2)"/>
   </g>
 </svg>
