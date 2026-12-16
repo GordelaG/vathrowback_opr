@@ -1,11 +1,8 @@
 <svg width="1080" height="1920" viewBox="0 0 1080 1920" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="vatbrzBgGrad" x1="540" y1="0" x2="540" y2="1920" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0006CE"/>
-      <stop offset="25%" stop-color="#0104B1"/>
-      <stop offset="50%" stop-color="#000489"/>
-      <stop offset="75%" stop-color="#00035E"/>
-      <stop offset="100%" stop-color="#00023B"/>
+    <linearGradient id="vatbrzBgGrad" x1="540" y1="477.867" x2="540" y2="1920" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#050A2D"/>
+      <stop offset="1" stop-color="#0054DB"/>
     </linearGradient>
     <clipPath id="storyFrame">
       <rect width="1080" height="1920"/>

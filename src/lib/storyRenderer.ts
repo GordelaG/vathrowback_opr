@@ -672,12 +672,9 @@ async function renderInstagramStory(
     const bg = await loadImage('/assets/story-background.png');
     ctx.drawImage(bg, 0, 0, STORY_WIDTH, STORY_HEIGHT);
   } catch {
-    const grad = ctx.createLinearGradient(0, 0, 0, STORY_HEIGHT);
-    grad.addColorStop(0, '#0006CE');
-    grad.addColorStop(0.25, '#0104B1');
-    grad.addColorStop(0.5, '#000489');
-    grad.addColorStop(0.75, '#00035E');
-    grad.addColorStop(1, '#00023B');
+    const grad = ctx.createLinearGradient(0, 477.867, 0, STORY_HEIGHT);
+    grad.addColorStop(0, '#050A2D');
+    grad.addColorStop(1, '#0054DB');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, STORY_WIDTH, STORY_HEIGHT);
   }
@@ -801,10 +798,9 @@ async function renderDiscordPost(
     const bg = await loadImage('/assets/discord-background.png');
     ctx.drawImage(bg, 0, 0, DISCORD_WIDTH, DISCORD_HEIGHT);
   } catch {
-    const grad = ctx.createLinearGradient(0, 0, 0, DISCORD_HEIGHT);
-    grad.addColorStop(0, '#0006CE');
-    grad.addColorStop(0.55, '#000489');
-    grad.addColorStop(1, '#00023B');
+    const grad = ctx.createLinearGradient(0, 268.8, 0, DISCORD_HEIGHT);
+    grad.addColorStop(0, '#050A2D');
+    grad.addColorStop(1, '#0054DB');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, DISCORD_WIDTH, DISCORD_HEIGHT);
   }
