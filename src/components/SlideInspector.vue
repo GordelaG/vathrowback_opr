@@ -2,197 +2,521 @@
   <FluxPane>
     <FluxPaneHeader
       icon="sliders"
-      :title="`Arte #${String(slide.order).padStart(2, '0')} — ${slide.shortLabel}`"
-      subtitle="Edição em tempo real com renderização tipográfica exata"
+      :title="`${String(slide.order).padStart(2, '0')} — ${slide.shortLabel}`"
+      subtitle="Edição manual em tempo real (Instagram 1080×1920 e Discord 1600×900)"
     >
       <template #after>
-        <FluxBadge
-          :color="slide.status === 'pending' ? 'warning' : slide.isEdited ? 'info' : 'success'"
-          :label="slide.status === 'pending' ? 'Pendente' : slide.isEdited ? 'Editado' : 'Dados do PDF'"
-          colored
-          size="small"
-        />
+        <FluxBadge color="info" :label="`${String(slide.order).padStart(2, '0')}.png`" colored size="small" />
       </template>
     </FluxPaneHeader>
 
     <FluxPaneBody>
       <div class="form-stack">
-        <div v-if="slide.sources.length" class="card-source-list"><strong>Origem dos dados</strong><p v-for="source in uniqueSources" :key="source.fileName + source.page">{{ source.fileName }} · página {{ source.page }}</p><small v-if="slide.isEdited">O texto foi ajustado após a importação.</small></div>
-        <div v-if="slide.status === 'pending'" class="manual-review-box"><p>{{ slide.missingData.join(' ') }}</p><button class="text-button" :disabled="!canMarkReady" @click="markReady">Conferi o conteúdo: liberar exportação</button></div>
+        <!-- Common metadata -->
         <div class="form-grid-2">
-          <FluxFormField label="Cabeçalho">
+          <FluxFormField label="Categoria superior">
             <FluxFormInput
-              :model-value="slide.header"
-              placeholder="Retrospectiva 2026"
-              @update:model-value="(v) => patch({ header: String(v ?? '') })"
+              :model-value="slide.kicker"
+              @update:model-value="(v) => patch({ kicker: String(v ?? '') })"
             />
           </FluxFormField>
 
-          <FluxFormField label="Ícone lateral">
-            <FluxFormSelect
-              :model-value="slide.icon"
-              :options="iconOptions"
-              @update:model-value="(v) => patch({ icon: (v as SlideIconType) || 'plane-plus' })"
+          <FluxFormField label="Nome do arquivo (slug)">
+            <FluxFormInput
+              :model-value="slide.slug"
+              @update:model-value="(v) => patch({ slug: String(v ?? '') })"
             />
           </FluxFormField>
         </div>
 
-        <FluxFormField label="Destaque principal (amarelo #FEDF00)">
-          <FluxFormInput
-            :model-value="slide.hero"
-            placeholder="SBGR, TOP 23, 129.544..."
-            @update:model-value="(v) => patch({ hero: String(v ?? '') })"
-          />
-        </FluxFormField>
-
-        <FluxFormField label="Subtítulo (use Enter para quebrar linha)">
-          <FluxFormTextArea
-            :model-value="slide.subtitle"
-            :rows="2"
-            placeholder="é o aeroporto mais movimentado."
-            @update:model-value="(v) => patch({ subtitle: String(v ?? '') })"
-          />
-        </FluxFormField>
-
-        <FluxFormField
-          label="Texto descritivo"
-          hint="Use {{cyan:...}}, {{yellow:...}}, {{red:...}} ou **negrito** para destaques inline."
-        >
-          <FluxFormTextArea
-            :model-value="slide.body"
-            :rows="4"
-            @update:model-value="(v) => patch({ body: String(v ?? '') })"
-          />
-          <div class="token-toolbar">
-            <button type="button" class="token-btn is-cyan" @click="appendToken('{{cyan:123}}')">+ Ciano</button>
-            <button type="button" class="token-btn is-yellow" @click="appendToken('{{yellow:10,00%}}')">+ Amarelo</button>
-            <button type="button" class="token-btn is-red" @click="appendToken('{{red:2,50%}}')">+ Vermelho</button>
-            <button type="button" class="token-btn" @click="appendToken('**negrito**')">+ Negrito</button>
+        <!-- 01: PANORAMA -->
+        <template v-if="slide.kind === 'panorama'">
+          <div class="form-grid-2">
+            <FluxFormField label="Título linha 1 (branco)">
+              <FluxFormInput :model-value="slide.titleLine1" @update:model-value="(v) => patch({ titleLine1: String(v ?? '') })" />
+            </FluxFormField>
+            <FluxFormField label="Título linha 2 (amarelo)">
+              <FluxFormInput :model-value="slide.titleLine2" @update:model-value="(v) => patch({ titleLine2: String(v ?? '') })" />
+            </FluxFormField>
           </div>
-        </FluxFormField>
+          <FluxFormField label="Subtítulo">
+            <FluxFormTextArea :model-value="slide.subtitle" :rows="2" @update:model-value="(v) => patch({ subtitle: String(v ?? '') })" />
+          </FluxFormField>
+          <FluxDivider>Indicador Principal</FluxDivider>
+          <FluxFormField label="Rótulo do destaque">
+            <FluxFormInput :model-value="slide.heroLabel" @update:model-value="(v) => patch({ heroLabel: String(v ?? '') })" />
+          </FluxFormField>
+          <div class="form-grid-2">
+            <FluxFormField label="Total de movimentos">
+              <input class="num-input" type="number" :value="slide.totalMovements" @input="numPatch('totalMovements', $event)" />
+            </FluxFormField>
+            <FluxFormField label="Aeródromos ativos">
+              <input class="num-input" type="number" :value="slide.totalAerodromes" @input="numPatch('totalAerodromes', $event)" />
+            </FluxFormField>
+          </div>
+          <FluxDivider>4 Indicadores do Painel</FluxDivider>
+          <div class="form-grid-2">
+            <FluxFormField label="Total de voos">
+              <input class="num-input" type="number" :value="slide.totalFlights" @input="numPatch('totalFlights', $event)" />
+            </FluxFormField>
+            <FluxFormField label="Pilotos distintos">
+              <input class="num-input" type="number" :value="slide.totalPilots" @input="numPatch('totalPilots', $event)" />
+            </FluxFormField>
+            <FluxFormField label="Voos domésticos">
+              <input class="num-input" type="number" :value="slide.domesticFlights" @input="numPatch('domesticFlights', $event)" />
+            </FluxFormField>
+            <FluxFormField label="Voos internacionais">
+              <input class="num-input" type="number" :value="slide.internationalFlights" @input="numPatch('internationalFlights', $event)" />
+            </FluxFormField>
+            <FluxFormField label="Horas de ATC">
+              <input class="num-input" type="number" :value="slide.totalAtcHours" @input="numPatch('totalAtcHours', $event)" />
+            </FluxFormField>
+            <FluxFormField label="Sessões de ATC">
+              <input class="num-input" type="number" :value="slide.totalAtcSessions" @input="numPatch('totalAtcSessions', $event)" />
+            </FluxFormField>
+            <FluxFormField label="Controladores ativos">
+              <input class="num-input" type="number" :value="slide.totalControllers" @input="numPatch('totalControllers', $event)" />
+            </FluxFormField>
+            <FluxFormField label="Posições ativas">
+              <input class="num-input" type="number" :value="slide.activePositions" @input="numPatch('activePositions', $event)" />
+            </FluxFormField>
+          </div>
+        </template>
 
-        <FluxFormField label="Rodapé da fonte / período">
-          <FluxFormInput
-            :model-value="slide.footnote"
-            @update:model-value="(v) => patch({ footnote: String(v ?? '') })"
-          />
-        </FluxFormField>
-
-        <!-- Slide 1: Airport Bars Editor -->
-        <template v-if="slide.layout === 'airport-bars'">
-          <FluxDivider>Ranking das 13 Barras (Aeroportos)</FluxDivider>
+        <!-- 02: TOP 12 AEROPORTOS -->
+        <template v-else-if="slide.kind === 'top-airports'">
+          <div class="form-grid-2">
+            <FluxFormField label="Título linha 1 (branco)">
+              <FluxFormInput :model-value="slide.titleLine1Before" @update:model-value="(v) => patch({ titleLine1Before: String(v ?? '') })" />
+            </FluxFormField>
+            <FluxFormField label="Destaque amarelo">
+              <FluxFormInput :model-value="slide.titleAccent" @update:model-value="(v) => patch({ titleAccent: String(v ?? '') })" />
+            </FluxFormField>
+          </div>
+          <FluxFormField label="Título linha 2">
+            <FluxFormInput :model-value="slide.titleLine2" @update:model-value="(v) => patch({ titleLine2: String(v ?? '') })" />
+          </FluxFormField>
+          <FluxFormField label="Subtítulo">
+            <FluxFormTextArea :model-value="slide.subtitle" :rows="2" @update:model-value="(v) => patch({ subtitle: String(v ?? '') })" />
+          </FluxFormField>
+          <div class="form-grid-2">
+            <FluxFormField label="Parcela Top 5 (%)">
+              <input class="num-input" type="number" step="0.1" :value="slide.top5SharePct" @input="numPatch('top5SharePct', $event)" />
+            </FluxFormField>
+            <FluxFormField label="Total de aeródromos">
+              <input class="num-input" type="number" :value="slide.totalAerodromes" @input="numPatch('totalAerodromes', $event)" />
+            </FluxFormField>
+          </div>
+          <FluxDivider>Ranking de Aeroportos (até 12)</FluxDivider>
           <div class="bars-editor-list">
-            <div
-              v-for="(bar, idx) in slide.airportBars ?? []"
-              :key="idx"
-              class="bar-row-editor"
-            >
-              <input
-                class="mini-input"
-                :value="bar.icao"
-                placeholder="ICAO"
-                maxlength="4"
-                @input="(e) => updateAirportBar(idx, { icao: (e.target as HTMLInputElement).value.toUpperCase() })"
-              />
-              <input
-                class="mini-input"
-                type="number"
-                :value="bar.movements"
-                placeholder="Movimentos"
-                @input="(e) => updateAirportBar(idx, { movements: Number((e.target as HTMLInputElement).value || 0) })"
-              />
-              <input
-                class="mini-input"
-                type="number"
-                step="0.01"
-                :value="bar.pctChange"
-                placeholder="%"
-                @input="(e) => updateAirportBar(idx, { pctChange: (e.target as HTMLInputElement).value === '' ? undefined : Number((e.target as HTMLInputElement).value) })"
-              />
-              <FluxSecondaryButton
-                icon-leading="trash"
-                size="small"
-                @click="removeAirportBar(idx)"
-              />
+            <div v-for="(row, idx) in slide.airports" :key="idx" class="row-grid-airport">
+              <input class="mini-input mono" :value="row.icao" maxlength="4" placeholder="ICAO" @input="updateList('airports', idx, { icao: strVal($event).toUpperCase() })" />
+              <input class="mini-input" :value="row.city" placeholder="Cidade" @input="updateList('airports', idx, { city: strVal($event) })" />
+              <input class="mini-input mono" :value="row.uf" maxlength="2" placeholder="UF" @input="updateList('airports', idx, { uf: strVal($event).toUpperCase() })" />
+              <input class="mini-input mono" type="number" :value="row.movements" placeholder="Mov." @input="updateList('airports', idx, { movements: numVal($event) })" />
+              <FluxSecondaryButton icon-leading="trash" size="small" @click="removeFromList('airports', idx)" />
             </div>
           </div>
           <FluxSecondaryButton
-            v-if="(slide.airportBars?.length ?? 0) < 13"
+            v-if="slide.airports.length < 12"
             icon-leading="plus"
             label="Adicionar aeroporto"
             size="small"
-            @click="addAirportBar"
+            @click="appendToList('airports', { icao: 'SBXX', city: 'Cidade', uf: 'SP', movements: 3000 })"
           />
         </template>
 
-        <!-- Slide 9: Aircraft Bars + Diagonal Photo Editor -->
-        <template v-if="slide.layout === 'aircraft-bars-photo'">
-          <FluxDivider>Foto Diagonal do Pátio (Slide 9)</FluxDivider>
-          <div class="photo-preview-box">
-            <img :src="assetUrl(slide.photoUrl || 'assets/default-airport-apron.jpg')" alt="Foto pátio" />
+        <!-- 03: FLIGHT NETWORK -->
+        <template v-else-if="slide.kind === 'flight-network'">
+          <div class="form-grid-2">
+            <FluxFormField label="Título linha 1 (branco)">
+              <FluxFormInput :model-value="slide.titleLine1Before" @update:model-value="(v) => patch({ titleLine1Before: String(v ?? '') })" />
+            </FluxFormField>
+            <FluxFormField label="Destaque amarelo">
+              <FluxFormInput :model-value="slide.titleAccent" @update:model-value="(v) => patch({ titleAccent: String(v ?? '') })" />
+            </FluxFormField>
           </div>
-          <FluxDropZone
-            accept="image/*"
-            aria-label="Enviar foto do aeroporto"
-            @select="handlePhotoDrop"
-          >
-            <template #default="{ showPicker }">
-              <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 4px 0;">
-                <span style="font-size: 12px; color: var(--app-text-muted);">
-                  Arraste uma foto real do aeroporto ou clique para trocar
-                </span>
-                <div style="display: flex; gap: 6px;">
-                  <FluxSecondaryButton
-                    icon-leading="upload"
-                    label="Trocar foto"
-                    size="small"
-                    @click="showPicker"
-                  />
-                  <FluxSecondaryButton
-                    v-if="slide.photoUrl && slide.photoUrl !== '/assets/default-airport-apron.jpg'"
-                    icon-leading="rotate-left"
-                    size="small"
-                    @click="patch({ photoUrl: '/assets/default-airport-apron.jpg' })"
-                  />
-                </div>
-              </div>
-            </template>
-          </FluxDropZone>
-
-          <FluxDivider>Top 13 Aeronaves (Barras)</FluxDivider>
+          <FluxFormField label="Título linha 2">
+            <FluxFormInput :model-value="slide.titleLine2" @update:model-value="(v) => patch({ titleLine2: String(v ?? '') })" />
+          </FluxFormField>
+          <FluxFormField label="Subtítulo">
+            <FluxFormTextArea :model-value="slide.subtitle" :rows="2" @update:model-value="(v) => patch({ subtitle: String(v ?? '') })" />
+          </FluxFormField>
+          <FluxDivider>Domésticos × Internacionais</FluxDivider>
+          <div class="form-grid-2">
+            <FluxFormField label="Voos domésticos">
+              <input class="num-input" type="number" :value="slide.domesticFlights" @input="numPatch('domesticFlights', $event)" />
+            </FluxFormField>
+            <FluxFormField label="Voos internacionais">
+              <input class="num-input" type="number" :value="slide.internationalFlights" @input="numPatch('internationalFlights', $event)" />
+            </FluxFormField>
+          </div>
+          <FluxDivider>Rota Internacional #1</FluxDivider>
+          <div class="form-grid-2">
+            <FluxFormField label="Origem (ICAO)">
+              <input class="num-input mono" maxlength="4" :value="slide.topIntlRoute.origin" @input="patchNested('topIntlRoute', { origin: strVal($event).toUpperCase() })" />
+            </FluxFormField>
+            <FluxFormField label="Cidade origem">
+              <input class="num-input" :value="slide.topIntlRoute.originCity" @input="patchNested('topIntlRoute', { originCity: strVal($event) })" />
+            </FluxFormField>
+            <FluxFormField label="Destino (ICAO)">
+              <input class="num-input mono" maxlength="4" :value="slide.topIntlRoute.destination" @input="patchNested('topIntlRoute', { destination: strVal($event).toUpperCase() })" />
+            </FluxFormField>
+            <FluxFormField label="Cidade destino">
+              <input class="num-input" :value="slide.topIntlRoute.destinationCity" @input="patchNested('topIntlRoute', { destinationCity: strVal($event) })" />
+            </FluxFormField>
+          </div>
+          <FluxFormField label="Quantidade de voos na rota">
+            <input class="num-input" type="number" :value="slide.topIntlRoute.flights" @input="patchNested('topIntlRoute', { flights: numVal($event) })" />
+          </FluxFormField>
+          <FluxDivider>Top 8 Parceiros Internacionais (peso relativo)</FluxDivider>
           <div class="bars-editor-list">
-            <div
-              v-for="(bar, idx) in slide.aircraftBars ?? []"
-              :key="idx"
-              class="bar-row-editor is-aircraft"
-            >
-              <input
-                class="mini-input"
-                :value="bar.icao"
-                placeholder="B738"
-                maxlength="5"
-                @input="(e) => updateAircraftBar(idx, { icao: (e.target as HTMLInputElement).value.toUpperCase() })"
-              />
-              <input
-                class="mini-input"
-                type="number"
-                :value="bar.movements"
-                placeholder="Movimentos"
-                @input="(e) => updateAircraftBar(idx, { movements: Number((e.target as HTMLInputElement).value || 0) })"
-              />
-              <FluxSecondaryButton
-                icon-leading="trash"
-                size="small"
-                @click="removeAircraftBar(idx)"
-              />
+            <div v-for="(p, idx) in slide.partners" :key="idx" class="row-grid-partner">
+              <input class="mini-input mono" maxlength="2" :value="p.code" placeholder="AR" @input="updateList('partners', idx, { code: strVal($event).toUpperCase() })" />
+              <input class="mini-input" :value="p.name" placeholder="País" @input="updateList('partners', idx, { name: strVal($event) })" />
+              <input class="mini-input mono" type="number" min="1" max="100" :value="p.weight" placeholder="%" @input="updateList('partners', idx, { weight: numVal($event) })" />
+              <FluxSecondaryButton icon-leading="trash" size="small" @click="removeFromList('partners', idx)" />
             </div>
           </div>
           <FluxSecondaryButton
-            v-if="(slide.aircraftBars?.length ?? 0) < 13"
+            v-if="slide.partners.length < 8"
             icon-leading="plus"
-            label="Adicionar modelo"
+            label="Adicionar país"
             size="small"
-            @click="addAircraftBar"
+            @click="appendToList('partners', { code: 'FR', name: 'França', weight: 15 })"
+          />
+        </template>
+
+        <!-- 04: TOP ROUTES -->
+        <template v-else-if="slide.kind === 'top-routes'">
+          <div class="form-grid-2">
+            <FluxFormField label="Título linha 1 (branco)">
+              <FluxFormInput :model-value="slide.titleLine1Before" @update:model-value="(v) => patch({ titleLine1Before: String(v ?? '') })" />
+            </FluxFormField>
+            <FluxFormField label="Destaque amarelo">
+              <FluxFormInput :model-value="slide.titleAccent" @update:model-value="(v) => patch({ titleAccent: String(v ?? '') })" />
+            </FluxFormField>
+          </div>
+          <FluxFormField label="Título linha 2">
+            <FluxFormInput :model-value="slide.titleLine2" @update:model-value="(v) => patch({ titleLine2: String(v ?? '') })" />
+          </FluxFormField>
+          <FluxFormField label="Subtítulo">
+            <FluxFormTextArea :model-value="slide.subtitle" :rows="2" @update:model-value="(v) => patch({ subtitle: String(v ?? '') })" />
+          </FluxFormField>
+          <FluxDivider>Ponte Aérea (Destaque Bidirecional)</FluxDivider>
+          <div class="form-grid-2">
+            <FluxFormField label="Origem (ICAO)">
+              <input class="num-input mono" maxlength="4" :value="slide.bridge.from" @input="patchNested('bridge', { from: strVal($event).toUpperCase() })" />
+            </FluxFormField>
+            <FluxFormField label="Destino (ICAO)">
+              <input class="num-input mono" maxlength="4" :value="slide.bridge.to" @input="patchNested('bridge', { to: strVal($event).toUpperCase() })" />
+            </FluxFormField>
+            <FluxFormField label="Cidade origem">
+              <input class="num-input" :value="slide.bridge.fromCity" @input="patchNested('bridge', { fromCity: strVal($event) })" />
+            </FluxFormField>
+            <FluxFormField label="Cidade destino">
+              <input class="num-input" :value="slide.bridge.toCity" @input="patchNested('bridge', { toCity: strVal($event) })" />
+            </FluxFormField>
+            <FluxFormField label="Voos ida (▶)">
+              <input class="num-input" type="number" :value="slide.bridge.outboundFlights" @input="patchNested('bridge', { outboundFlights: numVal($event) })" />
+            </FluxFormField>
+            <FluxFormField label="Voos volta (◀)">
+              <input class="num-input" type="number" :value="slide.bridge.inboundFlights" @input="patchNested('bridge', { inboundFlights: numVal($event) })" />
+            </FluxFormField>
+          </div>
+          <FluxDivider>Top 8 Rotas Domésticas</FluxDivider>
+          <div class="bars-editor-list">
+            <div v-for="(r, idx) in slide.routes" :key="idx" class="row-grid-route">
+              <input class="mini-input mono" maxlength="4" :value="r.origin" @input="updateList('routes', idx, { origin: strVal($event).toUpperCase() })" />
+              <input class="mini-input mono" maxlength="4" :value="r.destination" @input="updateList('routes', idx, { destination: strVal($event).toUpperCase() })" />
+              <input class="mini-input" :value="r.label" @input="updateList('routes', idx, { label: strVal($event) })" />
+              <input class="mini-input mono" type="number" :value="r.flights" @input="updateList('routes', idx, { flights: numVal($event) })" />
+              <FluxSecondaryButton icon-leading="trash" size="small" @click="removeFromList('routes', idx)" />
+            </div>
+          </div>
+          <FluxSecondaryButton
+            v-if="slide.routes.length < 8"
+            icon-leading="plus"
+            label="Adicionar rota"
+            size="small"
+            @click="appendToList('routes', { origin: 'SBGR', destination: 'SBPA', label: 'Guarulhos → Porto Alegre', flights: 600 })"
+          />
+          <FluxDivider>Top 3 Corredores Regionais</FluxDivider>
+          <div class="bars-editor-list">
+            <div v-for="(c, idx) in slide.corridors" :key="idx" class="row-grid-corridor">
+              <input class="mini-input" :value="c.label" placeholder="Sudeste → Sul" @input="updateList('corridors', idx, { label: strVal($event), shortLabel: strVal($event) })" />
+              <input class="mini-input mono" type="number" :value="c.flights" @input="updateList('corridors', idx, { flights: numVal($event) })" />
+            </div>
+          </div>
+        </template>
+
+        <!-- 05: PILOTS & FLEET -->
+        <template v-else-if="slide.kind === 'pilots-fleet'">
+          <div class="form-grid-2">
+            <FluxFormField label="Linha 1 (branco)">
+              <FluxFormInput :model-value="slide.titleLine1Before" @update:model-value="(v) => patch({ titleLine1Before: String(v ?? '') })" />
+            </FluxFormField>
+            <FluxFormField label="Linha 1 (amarelo)">
+              <FluxFormInput :model-value="slide.titleAccentLine1" @update:model-value="(v) => patch({ titleAccentLine1: String(v ?? '') })" />
+            </FluxFormField>
+            <FluxFormField label="Linha 2 (amarelo)">
+              <FluxFormInput :model-value="slide.titleAccentLine2" @update:model-value="(v) => patch({ titleAccentLine2: String(v ?? '') })" />
+            </FluxFormField>
+            <FluxFormField label="Linha 2 (branco)">
+              <FluxFormInput :model-value="slide.titleLine2After" @update:model-value="(v) => patch({ titleLine2After: String(v ?? '') })" />
+            </FluxFormField>
+          </div>
+          <FluxFormField label="Subtítulo">
+            <FluxFormTextArea :model-value="slide.subtitle" :rows="2" @update:model-value="(v) => patch({ subtitle: String(v ?? '') })" />
+          </FluxFormField>
+          <FluxDivider>Frequência dos Pilotos</FluxDivider>
+          <div class="form-grid-2">
+            <FluxFormField label="Pilotos regulares (%)">
+              <input class="num-input" type="number" :value="slide.regularPilotsPct" @input="numPatch('regularPilotsPct', $event)" />
+            </FluxFormField>
+            <FluxFormField label="Voos dos regulares (%)">
+              <input class="num-input" type="number" :value="slide.regularFlightsPct" @input="numPatch('regularFlightsPct', $event)" />
+            </FluxFormField>
+            <FluxFormField label="Voaram 1 vez (%)">
+              <input class="num-input" type="number" :value="slide.oneFlightPilotsPct" @input="numPatch('oneFlightPilotsPct', $event)" />
+            </FluxFormField>
+            <FluxFormField label="Total de pilotos">
+              <input class="num-input" type="number" :value="slide.totalPilots" @input="numPatch('totalPilots', $event)" />
+            </FluxFormField>
+          </div>
+          <FluxDivider>Top 8 Aeronaves (peso visual)</FluxDivider>
+          <div class="bars-editor-list">
+            <div v-for="(ac, idx) in slide.aircraft" :key="idx" class="row-grid-partner">
+              <input class="mini-input mono" maxlength="5" :value="ac.icao" @input="updateList('aircraft', idx, { icao: strVal($event).toUpperCase() })" />
+              <input class="mini-input" :value="ac.model" @input="updateList('aircraft', idx, { model: strVal($event) })" />
+              <input class="mini-input mono" type="number" min="1" max="100" :value="ac.weight" @input="updateList('aircraft', idx, { weight: numVal($event) })" />
+              <FluxSecondaryButton icon-leading="trash" size="small" @click="removeFromList('aircraft', idx)" />
+            </div>
+          </div>
+          <FluxSecondaryButton
+            v-if="slide.aircraft.length < 8"
+            icon-leading="plus"
+            label="Adicionar aeronave"
+            size="small"
+            @click="appendToList('aircraft', { icao: 'E195', model: 'Embraer 195', weight: 30 })"
+          />
+          <FluxDivider>Top 3 Companhias</FluxDivider>
+          <div class="bars-editor-list">
+            <div v-for="(al, idx) in slide.airlines" :key="idx" class="row-grid-corridor">
+              <input class="mini-input mono" maxlength="4" :value="al.icao" @input="updateList('airlines', idx, { icao: strVal($event).toUpperCase() })" />
+              <input class="mini-input" :value="al.name" @input="updateList('airlines', idx, { name: strVal($event) })" />
+            </div>
+          </div>
+        </template>
+
+        <!-- 06: ATC RANKING -->
+        <template v-else-if="slide.kind === 'atc-ranking'">
+          <div class="form-grid-2">
+            <FluxFormField label="Destaque amarelo">
+              <FluxFormInput :model-value="slide.titleAccent" @update:model-value="(v) => patch({ titleAccent: String(v ?? '') })" />
+            </FluxFormField>
+            <FluxFormField label="Resto linha 1">
+              <FluxFormInput :model-value="slide.titleLine1After" @update:model-value="(v) => patch({ titleLine1After: String(v ?? '') })" />
+            </FluxFormField>
+          </div>
+          <FluxFormField label="Título linha 2">
+            <FluxFormInput :model-value="slide.titleLine2" @update:model-value="(v) => patch({ titleLine2: String(v ?? '') })" />
+          </FluxFormField>
+          <FluxFormField label="Subtítulo">
+            <FluxFormTextArea :model-value="slide.subtitle" :rows="2" @update:model-value="(v) => patch({ subtitle: String(v ?? '') })" />
+          </FluxFormField>
+          <FluxDivider>Top 8 Posições ATC</FluxDivider>
+          <div class="bars-editor-list">
+            <div v-for="(p, idx) in slide.positions" :key="idx" class="row-grid-atc">
+              <input class="mini-input mono" :value="p.callsign" @input="updateList('positions', idx, { callsign: strVal($event).toUpperCase() })" />
+              <input class="mini-input" :value="p.description" @input="updateList('positions', idx, { description: strVal($event) })" />
+              <select class="mini-input mono" :value="p.type" @change="updateList('positions', idx, { type: strVal($event) as AtcPositionType })">
+                <option value="APP">APP</option>
+                <option value="CTR">CTR</option>
+                <option value="TWR">TWR</option>
+                <option value="GND">GND</option>
+              </select>
+              <input class="mini-input mono" type="number" step="0.1" :value="p.hours" placeholder="h" @input="updateList('positions', idx, { hours: numVal($event) })" />
+              <input class="mini-input mono" type="number" :value="p.sessions" placeholder="sess" @input="updateList('positions', idx, { sessions: numVal($event) })" />
+              <FluxSecondaryButton icon-leading="trash" size="small" @click="removeFromList('positions', idx)" />
+            </div>
+          </div>
+          <FluxSecondaryButton
+            v-if="slide.positions.length < 8"
+            icon-leading="plus"
+            label="Adicionar posição"
+            size="small"
+            @click="appendToList('positions', { callsign: 'SBSP_TWR', description: 'Torre Congonhas', hours: 130.6, sessions: 104, type: 'TWR' })"
+          />
+          <FluxDivider>3 Líderes por Camada</FluxDivider>
+          <div class="bars-editor-list">
+            <div v-for="(ld, idx) in slide.leaders" :key="idx" class="row-grid-leader">
+              <input class="mini-input mono" :value="ld.icao" maxlength="4" @input="updateList('leaders', idx, { icao: strVal($event).toUpperCase() })" />
+              <input class="mini-input mono" :value="ld.callsign" @input="updateList('leaders', idx, { callsign: strVal($event).toUpperCase() })" />
+              <input class="mini-input mono" type="number" step="0.1" :value="ld.hours" @input="updateList('leaders', idx, { hours: numVal($event) })" />
+              <input class="mini-input mono" type="number" :value="ld.controllers" @input="updateList('leaders', idx, { controllers: numVal($event) })" />
+            </div>
+          </div>
+        </template>
+
+        <!-- 07: AIRSPACE LAYERS -->
+        <template v-else-if="slide.kind === 'airspace-layers'">
+          <FluxFormField label="Título linha 1">
+            <FluxFormInput :model-value="slide.titleLine1" @update:model-value="(v) => patch({ titleLine1: String(v ?? '') })" />
+          </FluxFormField>
+          <div class="form-grid-2">
+            <FluxFormField label="Linha 2 (branco)">
+              <FluxFormInput :model-value="slide.titleLine2Before" @update:model-value="(v) => patch({ titleLine2Before: String(v ?? '') })" />
+            </FluxFormField>
+            <FluxFormField label="Linha 2 (amarelo)">
+              <FluxFormInput :model-value="slide.titleAccent" @update:model-value="(v) => patch({ titleAccent: String(v ?? '') })" />
+            </FluxFormField>
+          </div>
+          <FluxFormField label="Subtítulo">
+            <FluxFormTextArea :model-value="slide.subtitle" :rows="2" @update:model-value="(v) => patch({ subtitle: String(v ?? '') })" />
+          </FluxFormField>
+
+          <FluxDivider>Camada 1 — Centro (CTR)</FluxDivider>
+          <div class="form-grid-2">
+            <FluxFormField label="Posição"><input class="num-input mono" :value="slide.ctr.callsign" @input="patchNested('ctr', { callsign: strVal($event).toUpperCase() })" /></FluxFormField>
+            <FluxFormField label="Nome"><input class="num-input" :value="slide.ctr.name" @input="patchNested('ctr', { name: strVal($event) })" /></FluxFormField>
+            <FluxFormField label="Atendidos"><input class="num-input" type="number" :value="slide.ctr.handled" @input="patchNested('ctr', { handled: numVal($event) })" /></FluxFormField>
+            <FluxFormField label="Horas"><input class="num-input" type="number" step="0.1" :value="slide.ctr.hours" @input="patchNested('ctr', { hours: numVal($event) })" /></FluxFormField>
+            <FluxFormField label="Sessões"><input class="num-input" type="number" :value="slide.ctr.sessions" @input="patchNested('ctr', { sessions: numVal($event) })" /></FluxFormField>
+            <FluxFormField label="Controladores"><input class="num-input" type="number" :value="slide.ctr.controllers" @input="patchNested('ctr', { controllers: numVal($event) })" /></FluxFormField>
+          </div>
+
+          <FluxDivider>Camada 2 — Terminal (APP)</FluxDivider>
+          <div class="form-grid-2">
+            <FluxFormField label="Posição"><input class="num-input mono" :value="slide.app.callsign" @input="patchNested('app', { callsign: strVal($event).toUpperCase() })" /></FluxFormField>
+            <FluxFormField label="Nome"><input class="num-input" :value="slide.app.name" @input="patchNested('app', { name: strVal($event) })" /></FluxFormField>
+            <FluxFormField label="Atendidos"><input class="num-input" type="number" :value="slide.app.handled" @input="patchNested('app', { handled: numVal($event) })" /></FluxFormField>
+            <FluxFormField label="Horas"><input class="num-input" type="number" step="0.1" :value="slide.app.hours" @input="patchNested('app', { hours: numVal($event) })" /></FluxFormField>
+            <FluxFormField label="Sessões"><input class="num-input" type="number" :value="slide.app.sessions" @input="patchNested('app', { sessions: numVal($event) })" /></FluxFormField>
+            <FluxFormField label="Controladores"><input class="num-input" type="number" :value="slide.app.controllers" @input="patchNested('app', { controllers: numVal($event) })" /></FluxFormField>
+          </div>
+
+          <FluxDivider>Camada 3 — Aeródromo (DEL + GND + TWR)</FluxDivider>
+          <div class="form-grid-2">
+            <FluxFormField label="ICAO"><input class="num-input mono" maxlength="4" :value="slide.aerodrome.icao" @input="patchNested('aerodrome', { icao: strVal($event).toUpperCase() })" /></FluxFormField>
+            <FluxFormField label="Atendidos"><input class="num-input" type="number" :value="slide.aerodrome.handled" @input="patchNested('aerodrome', { handled: numVal($event) })" /></FluxFormField>
+            <FluxFormField label="Horas TWR"><input class="num-input" type="number" step="0.1" :value="slide.aerodrome.twrHours" @input="patchNested('aerodrome', { twrHours: numVal($event) })" /></FluxFormField>
+            <FluxFormField label="Horas GND"><input class="num-input" type="number" step="0.1" :value="slide.aerodrome.gndHours" @input="patchNested('aerodrome', { gndHours: numVal($event) })" /></FluxFormField>
+            <FluxFormField label="Horas DEL"><input class="num-input" type="number" step="0.1" :value="slide.aerodrome.delHours" @input="patchNested('aerodrome', { delHours: numVal($event) })" /></FluxFormField>
+            <FluxFormField label="Descrição"><input class="num-input" :value="slide.aerodrome.name" @input="patchNested('aerodrome', { name: strVal($event) })" /></FluxFormField>
+          </div>
+
+          <FluxDivider>Torre #1 fora do Sudeste</FluxDivider>
+          <div class="form-grid-2">
+            <FluxFormField label="Posição"><input class="num-input mono" :value="slide.outsideSeTower.callsign" @input="patchNested('outsideSeTower', { callsign: strVal($event).toUpperCase() })" /></FluxFormField>
+            <FluxFormField label="Cidade"><input class="num-input" :value="slide.outsideSeTower.city" @input="patchNested('outsideSeTower', { city: strVal($event) })" /></FluxFormField>
+            <FluxFormField label="Horas"><input class="num-input" type="number" step="0.1" :value="slide.outsideSeTower.hours" @input="patchNested('outsideSeTower', { hours: numVal($event) })" /></FluxFormField>
+            <FluxFormField label="Sessões"><input class="num-input" type="number" :value="slide.outsideSeTower.sessions" @input="patchNested('outsideSeTower', { sessions: numVal($event) })" /></FluxFormField>
+          </div>
+        </template>
+
+        <!-- 08: PRIME TIME HEATMAP -->
+        <template v-else-if="slide.kind === 'prime-time'">
+          <div class="form-grid-2">
+            <FluxFormField label="Título linha 1"><FluxFormInput :model-value="slide.titleLine1" @update:model-value="(v) => patch({ titleLine1: String(v ?? '') })" /></FluxFormField>
+            <FluxFormField label="Linha 2 (amarelo)"><FluxFormInput :model-value="slide.titleAccent" @update:model-value="(v) => patch({ titleAccent: String(v ?? '') })" /></FluxFormField>
+          </div>
+          <FluxFormField label="Subtítulo"><FluxFormTextArea :model-value="slide.subtitle" :rows="2" @update:model-value="(v) => patch({ subtitle: String(v ?? '') })" /></FluxFormField>
+          <div class="form-grid-2">
+            <FluxFormField label="Pico de cobertura (%)"><input class="num-input" type="number" step="0.1" :value="slide.peakCoveragePct" @input="numPatch('peakCoveragePct', $event)" /></FluxFormField>
+            <FluxFormField label="Cobertura média (%)"><input class="num-input" type="number" step="0.1" :value="slide.avgCoveragePct" @input="numPatch('avgCoveragePct', $event)" /></FluxFormField>
+            <FluxFormField label="% Centro"><input class="num-input" type="number" step="0.1" :value="slide.centerPct" @input="numPatch('centerPct', $event)" /></FluxFormField>
+            <FluxFormField label="% TMA"><input class="num-input" type="number" step="0.1" :value="slide.tmaPct" @input="numPatch('tmaPct', $event)" /></FluxFormField>
+            <FluxFormField label="% Local"><input class="num-input" type="number" step="0.1" :value="slide.localPct" @input="numPatch('localPct', $event)" /></FluxFormField>
+            <FluxFormField label="Legenda do pico"><input class="num-input" :value="slide.peakWindowText" @input="patch({ peakWindowText: strVal($event) })" /></FluxFormField>
+          </div>
+          <FluxDivider>Mapa de Calor Semanal (horas médias / hora UTC)</FluxDivider>
+          <div class="heatmap-editor">
+            <div class="heatmap-editor-head">
+              <span></span>
+              <span v-for="h in slide.hoursUtc" :key="h" class="mono">{{ h }}</span>
+            </div>
+            <div v-for="(row, rIdx) in slide.days" :key="row.day" class="heatmap-editor-row">
+              <span class="mono heatmap-day">{{ row.day }}</span>
+              <input
+                v-for="(val, cIdx) in row.values"
+                :key="cIdx"
+                class="heat-input mono"
+                type="number"
+                step="0.1"
+                min="0"
+                :value="val"
+                @input="updateHeatCell(rIdx, cIdx, numVal($event))"
+              />
+            </div>
+          </div>
+        </template>
+
+        <!-- 09: TEAM -->
+        <template v-else-if="slide.kind === 'team'">
+          <div class="form-grid-2">
+            <FluxFormField label="Título linha 1"><FluxFormInput :model-value="slide.titleLine1" @update:model-value="(v) => patch({ titleLine1: String(v ?? '') })" /></FluxFormField>
+            <FluxFormField label="Linha 2 (amarelo)"><FluxFormInput :model-value="slide.titleAccent" @update:model-value="(v) => patch({ titleAccent: String(v ?? '') })" /></FluxFormField>
+          </div>
+          <FluxFormField label="Subtítulo"><FluxFormTextArea :model-value="slide.subtitle" :rows="2" @update:model-value="(v) => patch({ subtitle: String(v ?? '') })" /></FluxFormField>
+          <FluxDivider>Matriz de Novos Controladores</FluxDivider>
+          <div class="form-grid-2">
+            <FluxFormField label="Controladores ativos"><input class="num-input" type="number" :value="slide.totalControllers" @input="numPatch('totalControllers', $event)" /></FluxFormField>
+            <FluxFormField label="Novos controladores"><input class="num-input" type="number" min="1" max="63" :value="slide.newControllers" @input="numPatch('newControllers', $event)" /></FluxFormField>
+          </div>
+          <FluxFormField label="Quantos vieram da pilotagem (bolinhas amarelas)">
+            <input class="num-input" type="number" min="0" :max="slide.newControllers" :value="slide.fromPilotsCount" @input="numPatch('fromPilotsCount', $event)" />
+          </FluxFormField>
+          <FluxDivider>Distribuição de Horas na Equipe (%)</FluxDivider>
+          <div class="bars-editor-list">
+            <div v-for="(item, idx) in slide.concentration" :key="idx" class="row-grid-corridor">
+              <input class="mini-input" :value="item.leadBold + item.leadRest" @input="updateConcentrationLabel(idx, strVal($event))" />
+              <input class="mini-input mono" type="number" min="0" max="100" :value="item.pct" @input="updateList('concentration', idx, { pct: numVal($event) })" />
+            </div>
+          </div>
+          <FluxFormField label="Chamada final (Instagram)">
+            <FluxFormTextArea :model-value="slide.ctaText" :rows="2" @update:model-value="(v) => patch({ ctaText: String(v ?? '') })" />
+          </FluxFormField>
+        </template>
+
+        <!-- 10: PEAK RECORDS -->
+        <template v-else-if="slide.kind === 'peak-records'">
+          <FluxFormField label="Título linha 1"><FluxFormInput :model-value="slide.titleLine1" @update:model-value="(v) => patch({ titleLine1: String(v ?? '') })" /></FluxFormField>
+          <div class="form-grid-2">
+            <FluxFormField label="Linha 2 (amarelo)"><FluxFormInput :model-value="slide.titleAccent" @update:model-value="(v) => patch({ titleAccent: String(v ?? '') })" /></FluxFormField>
+            <FluxFormField label="Linha 2 (branco)"><FluxFormInput :model-value="slide.titleLine2After" @update:model-value="(v) => patch({ titleLine2After: String(v ?? '') })" /></FluxFormField>
+          </div>
+          <FluxFormField label="Subtítulo"><FluxFormTextArea :model-value="slide.subtitle" :rows="2" @update:model-value="(v) => patch({ subtitle: String(v ?? '') })" /></FluxFormField>
+          <FluxDivider>Dias Normais × Dias de Pico</FluxDivider>
+          <div class="form-grid-2">
+            <FluxFormField label="Qtd. dias de pico"><input class="num-input" type="number" :value="slide.peakDaysCount" @input="numPatch('peakDaysCount', $event)" /></FluxFormField>
+            <FluxFormField label="Mov./dia (normal)"><input class="num-input" type="number" :value="slide.normalMovPerDay" @input="numPatch('normalMovPerDay', $event)" /></FluxFormField>
+            <FluxFormField label="Mov./dia (pico)"><input class="num-input" type="number" :value="slide.peakMovPerDay" @input="numPatch('peakMovPerDay', $event)" /></FluxFormField>
+            <FluxFormField label="ATC h/dia (normal)"><input class="num-input" type="number" step="0.1" :value="slide.normalAtcPerDay" @input="numPatch('normalAtcPerDay', $event)" /></FluxFormField>
+            <FluxFormField label="ATC h/dia (pico)"><input class="num-input" type="number" step="0.1" :value="slide.peakAtcPerDay" @input="numPatch('peakAtcPerDay', $event)" /></FluxFormField>
+          </div>
+          <FluxDivider>Recordes Diários</FluxDivider>
+          <div class="form-grid-2">
+            <FluxFormField label="Recorde movimentos"><input class="num-input" type="number" :value="slide.movRecord.value" @input="patchNested('movRecord', { value: numVal($event) })" /></FluxFormField>
+            <FluxFormField label="Data recorde mov."><input class="num-input" :value="slide.movRecord.dateLabel" @input="patchNested('movRecord', { dateLabel: strVal($event) })" /></FluxFormField>
+            <FluxFormField label="Recorde horas ATC"><input class="num-input" type="number" step="0.1" :value="slide.atcRecord.hours" @input="patchNested('atcRecord', { hours: numVal($event) })" /></FluxFormField>
+            <FluxFormField label="Data recorde ATC"><input class="num-input" :value="slide.atcRecord.dateLabel" @input="patchNested('atcRecord', { dateLabel: strVal($event) })" /></FluxFormField>
+          </div>
+          <FluxDivider>Top 8 Aeroportos nos Dias de Pico</FluxDivider>
+          <div class="bars-editor-list">
+            <div v-for="(a, idx) in slide.eventAirports" :key="idx" class="row-grid-partner">
+              <input class="mini-input mono" maxlength="4" :value="a.icao" @input="updateList('eventAirports', idx, { icao: strVal($event).toUpperCase() })" />
+              <input class="mini-input" :value="a.city" @input="updateList('eventAirports', idx, { city: strVal($event) })" />
+              <input class="mini-input mono" type="number" :value="a.movements" @input="updateList('eventAirports', idx, { movements: numVal($event) })" />
+              <FluxSecondaryButton icon-leading="trash" size="small" @click="removeFromList('eventAirports', idx)" />
+            </div>
+          </div>
+          <FluxSecondaryButton
+            v-if="slide.eventAirports.length < 8"
+            icon-leading="plus"
+            label="Adicionar aeroporto"
+            size="small"
+            @click="appendToList('eventAirports', { icao: 'SBSV', city: 'Salvador', movements: 590 })"
           />
         </template>
       </div>
@@ -202,15 +526,14 @@
       <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 8px;">
         <FluxSecondaryButton
           icon-leading="rotate-left"
-          label="Aplicar rodapé em todas"
+          label="Restaurar este card"
           size="small"
-          @click="$emit('apply-footnote-all', slide.footnote)"
+          @click="$emit('reset-slide', slide.id)"
         />
         <FluxPrimaryButton
           icon-leading="download"
           label="Baixar PNG"
           size="small"
-          :disabled="slide.status !== 'ready'"
           @click="$emit('download-slide', slide)"
         />
       </div>
@@ -219,14 +542,11 @@
 </template>
 
 <script lang="ts" setup>
-import { computed } from 'vue';
 import {
   FluxBadge,
   FluxDivider,
-  FluxDropZone,
   FluxFormField,
   FluxFormInput,
-  FluxFormSelect,
   FluxFormTextArea,
   FluxPane,
   FluxPaneBody,
@@ -235,86 +555,75 @@ import {
   FluxPrimaryButton,
   FluxSecondaryButton,
 } from '@flux-ui/components';
-import type { AirportBarItem, AircraftBarItem, SlideIconType, StorySlide } from '@shared/types';
-import { assetUrl } from '@/lib/assets';
+import type { AtcPositionType, InfographicSlide, PrimeTimeSlide, TeamSlide } from '@shared/types';
 
 const props = defineProps<{
-  slide: StorySlide;
+  slide: InfographicSlide;
 }>();
-
-const uniqueSources = computed(() => props.slide.sources.filter((s,i,all) => all.findIndex(x => x.fileName===s.fileName&&x.page===s.page)===i));
-const canMarkReady = computed(() => !!props.slide.hero.trim() && props.slide.hero !== '—' && !!props.slide.subtitle.trim() && !!props.slide.body.trim() && !props.slide.missingData.includes(props.slide.body));
-function markReady(): void { if (canMarkReady.value) patch({ status:'ready',dataSource:'manual',missingData:[] }); }
 
 const emit = defineEmits<{
-  update: [slide: StorySlide];
-  'download-slide': [slide: StorySlide];
-  'apply-footnote-all': [footnote: string];
+  update: [slide: InfographicSlide];
+  'download-slide': [slide: InfographicSlide];
+  'reset-slide': [id: string];
 }>();
 
-const iconOptions = [
-  { label: 'Avião (+ amarelo)', value: 'plane-plus', icon: 'plane' as const },
-  { label: 'Avião (- vermelho)', value: 'plane-minus', icon: 'plane' as const },
-  { label: 'Headset ATC (+ amarelo)', value: 'headset-plus', icon: 'headset' as const },
-  { label: 'Headset ATC (- vermelho)', value: 'headset-minus', icon: 'headset' as const },
-];
-
-function patch(partial: Partial<StorySlide>): void {
-  emit('update', {
-    ...props.slide,
-    ...partial,
-    isEdited: true,
-    dataSource: 'manual',
-  });
+function strVal(e: Event): string {
+  return (e.target as HTMLInputElement | HTMLSelectElement).value;
 }
 
-function appendToken(token: string): void {
-  const sep = props.slide.body.endsWith(' ') || !props.slide.body ? '' : ' ';
-  patch({ body: `${props.slide.body}${sep}${token}` });
+function numVal(e: Event): number {
+  const n = Number((e.target as HTMLInputElement).value);
+  return Number.isFinite(n) ? n : 0;
 }
 
-function updateAirportBar(idx: number, partial: Partial<AirportBarItem>): void {
-  const list = [...(props.slide.airportBars ?? [])];
+function patch(partial: Record<string, unknown>): void {
+  emit('update', { ...props.slide, ...partial } as InfographicSlide);
+}
+
+function numPatch(key: string, e: Event): void {
+  patch({ [key]: numVal(e) });
+}
+
+function patchNested(key: string, partial: Record<string, unknown>): void {
+  const current = (props.slide as unknown as Record<string, Record<string, unknown>>)[key];
+  patch({ [key]: { ...current, ...partial } });
+}
+
+function updateList(key: string, idx: number, partial: Record<string, unknown>): void {
+  const list = [...((props.slide as unknown as Record<string, Record<string, unknown>[]>)[key] ?? [])];
   list[idx] = { ...list[idx], ...partial };
-  patch({ airportBars: list });
+  patch({ [key]: list });
 }
 
-function removeAirportBar(idx: number): void {
-  const list = [...(props.slide.airportBars ?? [])];
+function removeFromList(key: string, idx: number): void {
+  const list = [...((props.slide as unknown as Record<string, unknown[]>)[key] ?? [])];
   list.splice(idx, 1);
-  patch({ airportBars: list });
+  patch({ [key]: list });
 }
 
-function addAirportBar(): void {
-  const list = [...(props.slide.airportBars ?? []), { icao: 'SBXX', movements: 1000 }];
-  patch({ airportBars: list });
+function appendToList(key: string, item: Record<string, unknown>): void {
+  const list = [...((props.slide as unknown as Record<string, unknown[]>)[key] ?? []), item];
+  patch({ [key]: list });
 }
 
-function updateAircraftBar(idx: number, partial: Partial<AircraftBarItem>): void {
-  const list = [...(props.slide.aircraftBars ?? [])];
-  list[idx] = { ...list[idx], ...partial };
-  patch({ aircraftBars: list });
+function updateHeatCell(rowIdx: number, colIdx: number, value: number): void {
+  if (props.slide.kind !== 'prime-time') return;
+  const s = props.slide as PrimeTimeSlide;
+  const days = s.days.map((d, ri) =>
+    ri === rowIdx
+      ? { ...d, values: d.values.map((v, ci) => (ci === colIdx ? value : v)) }
+      : d,
+  );
+  patch({ days });
 }
 
-function removeAircraftBar(idx: number): void {
-  const list = [...(props.slide.aircraftBars ?? [])];
-  list.splice(idx, 1);
-  patch({ aircraftBars: list });
-}
-
-function addAircraftBar(): void {
-  const list = [...(props.slide.aircraftBars ?? []), { icao: 'E195', movements: 300 }];
-  patch({ aircraftBars: list });
-}
-
-function handlePhotoDrop(file: File): void {
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    if (typeof reader.result === 'string') {
-      patch({ photoUrl: reader.result });
-    }
-  };
-  reader.readAsDataURL(file);
+function updateConcentrationLabel(idx: number, fullText: string): void {
+  if (props.slide.kind !== 'team') return;
+  const s = props.slide as TeamSlide;
+  const parts = fullText.trim().split(/\s+/);
+  const leadBold = parts.shift() ?? '';
+  const leadRest = parts.length ? ` ${parts.join(' ')}` : '';
+  const list = s.concentration.map((c, i) => (i === idx ? { ...c, leadBold, leadRest } : c));
+  patch({ concentration: list });
 }
 </script>

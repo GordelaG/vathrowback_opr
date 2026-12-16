@@ -1,53 +1,72 @@
 <template>
-  <canvas ref="canvasRef" :width="dims.width" :height="dims.height" />
+  <canvas
+    ref="canvasRef"
+    :width="dims.width"
+    :height="dims.height"
+    class="story-canvas"
+    :class="{ 'is-discord': format === 'discord' }"
+  />
 </template>
 
 <script lang="ts" setup>
 import { computed, onMounted, ref, watch } from 'vue';
-import type { ArtFormat, StorySlide } from '@shared/types';
-import { getFormatDimensions, renderStoryToCanvas } from '@/lib/storyRenderer';
+import type { ArtFormat, EditionMeta, InfographicSlide } from '@shared/types';
+import { getFormatDimensions, renderInfographicToCanvas } from '@/lib/infographicRenderer';
 
 const props = withDefaults(
   defineProps<{
-    slide: StorySlide;
+    slide: InfographicSlide;
+    meta: EditionMeta;
     format?: ArtFormat;
     showSafeZones?: boolean;
-    showStickerPreview?: boolean;
   }>(),
   {
     format: 'instagram',
+    showSafeZones: false,
   },
 );
 
-const dims = computed(() => getFormatDimensions(props.format));
 const canvasRef = ref<HTMLCanvasElement | null>(null);
-let renderToken = 0;
+const dims = computed(() => getFormatDimensions(props.format));
 
-async function draw(): Promise<void> {
+let renderSeq = 0;
+
+async function repaint(): Promise<void> {
   const el = canvasRef.value;
   if (!el) return;
-  const token = ++renderToken;
-  const buffer = document.createElement('canvas');
-  await renderStoryToCanvas(buffer, props.slide, {
+  const seq = ++renderSeq;
+  await renderInfographicToCanvas(el, props.slide, props.meta, {
     format: props.format,
     showSafeZones: props.showSafeZones,
-    showStickerPreview: props.showStickerPreview,
   });
-  if (token !== renderToken) return;
-  el.width = buffer.width;
-  el.height = buffer.height;
-  el.getContext('2d')?.drawImage(buffer, 0, 0);
+  if (seq !== renderSeq) return;
 }
 
 onMounted(() => {
-  void draw();
+  void repaint();
 });
 
 watch(
-  () => [props.slide, props.format, props.showSafeZones, props.showStickerPreview],
+  () => [props.slide, props.meta, props.format, props.showSafeZones],
   () => {
-    void draw();
+    void repaint();
   },
   { deep: true },
 );
 </script>
+
+<style scoped>
+.story-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 16;
+  border-radius: 14px;
+  background: #050a2d;
+}
+
+.story-canvas.is-discord {
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+}
+</style>

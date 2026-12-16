@@ -3,64 +3,46 @@
     <div class="gallery-header">
       <div>
         <h2 style="margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em;">
-          Todas as 15 Artes — Retrospectiva {{ year }}
+          Galeria de Infográficos — Retrospectiva {{ meta.year }}
         </h2>
         <p style="margin: 4px 0 0; font-size: 13px; color: var(--app-text-muted);">
           Clique em qualquer arte para editar no Estúdio ou exporte em
-          {{ format === 'discord' ? '1920×1080 (Discord)' : '1080×1920 (Instagram Stories)' }}.
+          {{ format === 'discord' ? '1600×900 (Discord)' : '1080×1920 (Instagram Stories)' }}.
         </p>
       </div>
 
       <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
         <div class="format-switcher">
-          <FluxPrimaryButton
-            v-if="format === 'instagram'"
-            icon-leading="mobile-screen-button"
-            label="Instagram"
-            size="small"
-            @click="$emit('update:format', 'instagram')"
-          />
-          <FluxSecondaryButton
-            v-else
-            icon-leading="mobile-screen-button"
-            label="Instagram"
-            size="small"
-            @click="$emit('update:format', 'instagram')"
-          />
-
-          <FluxPrimaryButton
-            v-if="format === 'discord'"
-            icon-leading="comments"
-            label="Discord"
-            size="small"
-            @click="$emit('update:format', 'discord')"
-          />
-          <FluxSecondaryButton
-            v-else
-            icon-leading="comments"
-            label="Discord"
-            size="small"
-            @click="$emit('update:format', 'discord')"
-          />
+          <button class="format-choice" :class="{ selected: format === 'instagram' }" @click="$emit('update:format', 'instagram')">
+            Instagram (1080×1920)
+          </button>
+          <button class="format-choice" :class="{ selected: format === 'discord' }" @click="$emit('update:format', 'discord')">
+            Discord (1600×900)
+          </button>
         </div>
 
         <FluxSegmentedControl v-model="categoryFilter" size="small">
-          <FluxSegmentedControlItem value="all" label="Todas (15)" />
-          <FluxSegmentedControlItem value="movimentos" label="Movimentos" />
-          <FluxSegmentedControlItem value="atc" label="ATC" />
+          <FluxSegmentedControlItem value="all" :label="`Todos (${slides.length})`" />
+          <FluxSegmentedControlItem value="geral" label="Geral" />
+          <FluxSegmentedControlItem value="movimentos" label="Aeroportos" />
           <FluxSegmentedControlItem value="rotas" label="Rotas" />
           <FluxSegmentedControlItem value="frota" label="Frota" />
-          <FluxSegmentedControlItem value="eventos" label="Eventos" />
+          <FluxSegmentedControlItem value="atc" label="ATC" />
           <FluxSegmentedControlItem value="equipe" label="Equipe" />
-          <FluxSegmentedControlItem value="qualidade" label="Qualidade" />
+          <FluxSegmentedControlItem value="eventos" label="Pico" />
         </FluxSegmentedControl>
 
+        <FluxSecondaryButton
+          icon-leading="file-zipper"
+          :is-loading="exportingZip"
+          :label="`ZIP ${format === 'discord' ? 'Discord' : 'Instagram'} (${slides.length})`"
+          @click="$emit('export-zip', format)"
+        />
         <FluxPrimaryButton
           icon-leading="file-zipper"
           :is-loading="exportingZip"
-          :label="`Exportar ${slides.filter(s=>s.status==='ready').length} cards prontos (.zip)`"
-          :disabled="!slides.some(s=>s.status==='ready')"
-          @click="$emit('export-zip')"
+          :label="`ZIP Completo (${slides.length * 2})`"
+          @click="$emit('export-zip', 'both')"
         />
       </div>
     </div>
@@ -72,23 +54,18 @@
           :class="{ 'is-discord': format === 'discord' }"
           @click="$emit('select-slide', slide.id)"
         >
-          <StoryCanvas
-            :slide="slide"
-            :format="format"
-            :show-sticker-preview="format === 'instagram' && showStickerPreview"
-          />
+          <StoryCanvas :slide="slide" :meta="meta" :format="format" />
         </div>
         <div class="gallery-card-footer">
           <div class="gallery-card-meta">
             <span class="gallery-card-title">
               {{ String(slide.order).padStart(2, '0') }}. {{ slide.shortLabel }}
             </span>
-            <span class="gallery-card-sub">{{ slide.status === 'pending' ? 'Dados pendentes' : slide.hero }}</span>
+            <span class="gallery-card-sub mono">{{ slideSummaryBadge(slide) }}</span>
           </div>
           <FluxSecondaryButton
             icon-leading="download"
             size="small"
-            :disabled="slide.status !== 'ready'"
             @click="$emit('download-slide', slide)"
           />
         </div>
@@ -105,21 +82,21 @@ import {
   FluxSegmentedControl,
   FluxSegmentedControlItem,
 } from '@flux-ui/components';
-import type { ArtFormat, StorySlide } from '@shared/types';
+import { slideSummaryBadge } from '@shared/format';
+import type { ArtFormat, EditionMeta, InfographicSlide } from '@shared/types';
 import StoryCanvas from './StoryCanvas.vue';
 
 const props = defineProps<{
-  slides: StorySlide[];
-  year: number;
+  slides: InfographicSlide[];
+  meta: EditionMeta;
   format: ArtFormat;
   exportingZip: boolean;
-  showStickerPreview: boolean;
 }>();
 
 defineEmits<{
-  'select-slide': [id: StorySlide['id']];
-  'download-slide': [slide: StorySlide];
-  'export-zip': [];
+  'select-slide': [id: string];
+  'download-slide': [slide: InfographicSlide];
+  'export-zip': [target: ArtFormat | 'both'];
   'update:format': [format: ArtFormat];
 }>();
 

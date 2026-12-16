@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node scripts/prepare-ocr.mjs && vite",
-    "build": "node scripts/prepare-ocr.mjs && vite build",
+    "dev": "vite",
+    "build": "vite build",
     "typecheck": "vue-tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "preview": "vite preview"
@@ -19,13 +19,9 @@
     "@fortawesome/free-regular-svg-icons": "^7.3.1",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
     "jszip": "^3.10.1",
-    "pdfjs-dist": "^6.5.438",
-    "tesseract.js": "^7.0.0",
     "vue": "3.6.0-rc.18"
   },
   "devDependencies": {
-    "@tesseract.js-data/eng": "^1.0.0",
-    "@tesseract.js-data/por": "^1.0.0",
     "@types/node": "^22.15.3",
     "@vitejs/plugin-vue": "^5.2.3",
     "tsx": "^4.19.3",

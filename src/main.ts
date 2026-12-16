@@ -9,7 +9,6 @@ import '@fontsource/ubuntu-sans-mono/500.css';
 import '@fontsource/ubuntu-sans-mono/700.css';
 import '@flux-ui/components/style.css';
 import './styles/app.css';
-import './styles/pdf-import.css';
 import { registerAppIcons } from './icons';
 import App from './App.vue';
 
