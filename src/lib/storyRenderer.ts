@@ -410,6 +410,8 @@ function drawAirportBarsChart(
   if (items.length === 0) return;
 
   const maxMov = Math.max(...items.map((i) => i.movements), 1);
+  const hasPct = items.some((i) => i.pctChange !== undefined);
+  const effectiveMaxBarW = hasPct ? cfg.maxBarW : cfg.maxBarW + 150;
   ctx.textBaseline = 'middle';
 
   items.forEach((item, idx) => {
@@ -421,7 +423,7 @@ function drawAirportBarsChart(
     ctx.fillText(item.icao, cfg.barX - 18, cy + 1);
 
     const ratio = item.movements / maxMov;
-    const barW = Math.max(cfg.minBarW, Math.round(ratio * cfg.maxBarW));
+    const barW = Math.max(cfg.minBarW, Math.round(ratio * effectiveMaxBarW));
     const isPos = item.pctChange === undefined || item.pctChange >= 0;
 
     ctx.fillStyle = isPos ? COLORS.accent : COLORS.red;
