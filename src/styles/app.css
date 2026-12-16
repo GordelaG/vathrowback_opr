@@ -1244,6 +1244,27 @@ html[dark] .token-btn.is-red {
   align-items: center;
 }
 
+.row-grid-training-rating {
+  display: grid;
+  grid-template-columns: 44px repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  align-items: center;
+}
+
+.rating-head span {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--app-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.rating-na {
+  font-size: 11px;
+  color: var(--app-text-muted);
+  text-align: center;
+}
+
 .heatmap-editor {
   display: flex;
   flex-direction: column;

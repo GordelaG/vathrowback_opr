@@ -1,4 +1,4 @@
-import type { EditionMeta, InfographicSlide } from './types';
+import type { BaseSlide, EditionMeta, InfographicSlide } from './types';
 
 export function formatIntBR(value: number): string {
   return Math.round(Number.isFinite(value) ? value : 0).toLocaleString('pt-BR');
@@ -25,9 +25,12 @@ export function formatPctBR(value: number, decimals = 1): string {
   }).replace(/,0$/, '')}%`;
 }
 
-export function formatFooterLine(meta: EditionMeta): string {
-  const period = meta.periodLabel.trim() || String(meta.year);
-  const source = meta.sourceLabel.trim() || 'VATSIM Brasil';
+export function formatFooterLine(
+  meta: EditionMeta,
+  slide?: Pick<BaseSlide, 'periodOverride' | 'sourceOverride'>,
+): string {
+  const period = slide?.periodOverride?.trim() || meta.periodLabel.trim() || String(meta.year);
+  const source = slide?.sourceOverride?.trim() || meta.sourceLabel.trim() || 'VATSIM Brasil';
   return `Dados de ${period} · Fonte: ${source}`;
 }
 
@@ -59,5 +62,7 @@ export function slideSummaryBadge(slide: InfographicSlide): string {
       return `${slide.newControllers} novos ATCs`;
     case 'peak-records':
       return `Recorde ${formatIntBR(slide.movRecord.value)} mov.`;
+    case 'training':
+      return `${formatIntBR(slide.promotionsTotal)} promoções · ${formatPctBR(slide.approvalRatePct, 0)}`;
   }
 }

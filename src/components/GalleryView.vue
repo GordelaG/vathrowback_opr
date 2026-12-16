@@ -30,6 +30,7 @@
           <FluxSegmentedControlItem value="atc" label="ATC" />
           <FluxSegmentedControlItem value="equipe" label="Equipe" />
           <FluxSegmentedControlItem value="eventos" label="Pico" />
+          <FluxSegmentedControlItem value="treinamento" label="Treinamento" />
         </FluxSegmentedControl>
 
         <FluxSecondaryButton

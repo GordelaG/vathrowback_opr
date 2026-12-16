@@ -14,6 +14,7 @@ const VALID_KINDS = new Set<InfographicSlide['kind']>([
   'prime-time',
   'team',
   'peak-records',
+  'training',
 ]);
 
 export function validateEdition(raw: unknown): StudioEdition {
@@ -57,7 +58,14 @@ export function loadEditionLocally(): StudioEdition {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (!saved) return createDefaultEdition();
-    return parseEditionJson(saved);
+    const restored = parseEditionJson(saved);
+    const defaults = createDefaultEdition();
+    const existingIds = new Set(restored.slides.map((s) => s.id));
+    const missing = defaults.slides.filter((s) => !existingIds.has(s.id));
+    if (missing.length > 0) {
+      restored.slides = [...restored.slides, ...missing];
+    }
+    return restored;
   } catch {
     return createDefaultEdition();
   }

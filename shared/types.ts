@@ -1,6 +1,14 @@
 export type ArtFormat = 'instagram' | 'discord';
 
-export type SlideCategory = 'geral' | 'movimentos' | 'rotas' | 'frota' | 'atc' | 'equipe' | 'eventos';
+export type SlideCategory =
+  | 'geral'
+  | 'movimentos'
+  | 'rotas'
+  | 'frota'
+  | 'atc'
+  | 'equipe'
+  | 'eventos'
+  | 'treinamento';
 
 export type AtcPositionType = 'APP' | 'CTR' | 'TWR' | 'GND';
 
@@ -17,6 +25,8 @@ export interface BaseSlide {
   shortLabel: string;
   category: SlideCategory;
   kicker: string;
+  periodOverride?: string;
+  sourceOverride?: string;
 }
 
 export interface PanoramaSlide extends BaseSlide {
@@ -279,6 +289,40 @@ export interface PeakRecordsSlide extends BaseSlide {
   eventAirports: EventAirportItem[];
 }
 
+export interface TrainingSlide extends BaseSlide {
+  kind: 'training';
+  titleLine1: string;
+  titleAccent: string;
+  subtitle: string;
+  trainingsTotal: number;
+  studentsTrained: number;
+  trainingsByRating: {
+    S1: number;
+    S2: number;
+    S3: number;
+    C1: number;
+  };
+  examsTotal: number;
+  examsApproved: number;
+  examsFailed: number;
+  approvalRatePct: number;
+  examsByRating: {
+    S2: number;
+    S3: number;
+    C1: number;
+  };
+  promotionsTotal: number;
+  promotionsByRating: {
+    S1: number;
+    S2: number;
+    S3: number;
+    C1: number;
+  };
+  activeInstructors: number;
+  activeExaminers: number;
+  sweatboxPct: number;
+}
+
 export type InfographicSlide =
   | PanoramaSlide
   | TopAirportsSlide
@@ -289,7 +333,8 @@ export type InfographicSlide =
   | AirspaceLayersSlide
   | PrimeTimeSlide
   | TeamSlide
-  | PeakRecordsSlide;
+  | PeakRecordsSlide
+  | TrainingSlide;
 
 export interface StudioEdition {
   schemaVersion: 3;

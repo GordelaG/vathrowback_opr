@@ -21,6 +21,7 @@ import type {
   TeamSlide,
   TopAirportsSlide,
   TopRoutesSlide,
+  TrainingSlide,
 } from '@shared/types';
 import { assetUrl } from './assets';
 
@@ -343,6 +344,8 @@ function drawDonut(
   radius: number,
   thickness: number,
   pct: number,
+  accentColor = C.yellow,
+  bottomLabel = 'DOS VOOS',
 ): void {
   ctx.save();
   ctx.lineWidth = thickness;
@@ -353,7 +356,7 @@ function drawDonut(
 
   const clamped = Math.max(0, Math.min(100, pct)) / 100;
   if (clamped > 0) {
-    ctx.strokeStyle = C.yellow;
+    ctx.strokeStyle = accentColor;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.arc(cx, cy, radius, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamped);
@@ -362,13 +365,13 @@ function drawDonut(
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = `800 ${Math.round(radius * 0.64)}px ${FONT_SANS}`;
-  ctx.fillStyle = C.yellow;
-  ctx.fillText(formatPctBR(pct, 0), cx, cy - radius * 0.1);
+  ctx.font = `800 ${Math.round(radius * 0.62)}px ${FONT_SANS}`;
+  ctx.fillStyle = accentColor;
+  ctx.fillText(formatPctBR(pct, 0), cx, cy - radius * 0.11);
 
-  ctx.font = `600 ${Math.round(radius * 0.2)}px ${FONT_SANS}`;
+  ctx.font = `700 ${Math.max(12, Math.round(radius * 0.19))}px ${FONT_SANS}`;
   ctx.fillStyle = C.text88;
-  ctx.fillText('DOS VOOS', cx, cy + radius * 0.3);
+  ctx.fillText(bottomLabel, cx, cy + radius * 0.31);
   ctx.restore();
 }
 
@@ -407,7 +410,11 @@ async function drawVatbrzLogo(
 // ============================================================================
 // BASE BACKGROUNDS (CLEAN GRADIENT + CLEAN RADAR ARCS WITHOUT STAR TIP)
 // ============================================================================
-async function drawInstagramChrome(ctx: CanvasRenderingContext2D, meta: EditionMeta): Promise<void> {
+async function drawInstagramChrome(
+  ctx: CanvasRenderingContext2D,
+  meta: EditionMeta,
+  slide: InfographicSlide,
+): Promise<void> {
   const grad = ctx.createLinearGradient(0, 477.867, 0, IG_HEIGHT);
   grad.addColorStop(0, C.navyTop);
   grad.addColorStop(1, C.blueBot);
@@ -435,17 +442,27 @@ async function drawInstagramChrome(ctx: CanvasRenderingContext2D, meta: EditionM
   ctx.restore();
 
   // Footer source line + VATBRZ logo with green stars + 27px bottom bar
-  ctx.font = `400 21px ${FONT_SANS}`;
+  const footerText = formatFooterLine(meta, slide);
+  let footerSize = 21;
+  while (footerSize > 15) {
+    ctx.font = `400 ${footerSize}px ${FONT_SANS}`;
+    if (ctx.measureText(footerText).width <= IG_CW) break;
+    footerSize -= 1;
+  }
   ctx.fillStyle = 'rgba(255, 255, 255, 0.68)';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText(formatFooterLine(meta), IG_WIDTH / 2, 1732);
+  ctx.fillText(footerText, IG_WIDTH / 2, 1732);
 
   await drawVatbrzLogo(ctx, Math.round((IG_WIDTH - 328) / 2), 1756, 328);
   drawBottomBar(ctx, IG_WIDTH, IG_HEIGHT, 27);
 }
 
-async function drawDiscordChrome(ctx: CanvasRenderingContext2D, meta: EditionMeta): Promise<void> {
+async function drawDiscordChrome(
+  ctx: CanvasRenderingContext2D,
+  meta: EditionMeta,
+  slide: InfographicSlide,
+): Promise<void> {
   const grad = ctx.createLinearGradient(0, 224, 0, DC_HEIGHT);
   grad.addColorStop(0, C.navyTop);
   grad.addColorStop(1, C.blueBot);
@@ -490,13 +507,19 @@ async function drawDiscordChrome(ctx: CanvasRenderingContext2D, meta: EditionMet
   // Vertical divider between left editorial col (66..626) and right infographic stage (679..1534)
   drawVerticalDivider(ctx, 652, 58, 774);
 
-  // Bottom-left brand logo + source line
+  // Bottom-left brand logo + source line (auto-fit inside left column)
   await drawVatbrzLogo(ctx, 66, 738, 218);
-  ctx.font = `400 16px ${FONT_SANS}`;
+  const footerText = formatFooterLine(meta, slide);
+  let footerSize = 16;
+  while (footerSize > 11.5) {
+    ctx.font = `400 ${footerSize}px ${FONT_SANS}`;
+    if (ctx.measureText(footerText).width <= 568) break;
+    footerSize -= 0.5;
+  }
   ctx.fillStyle = C.text64;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText(formatFooterLine(meta), 66, 836);
+  ctx.fillText(footerText, 66, 836);
 
   drawBottomBar(ctx, DC_WIDTH, DC_HEIGHT, 20);
 }
@@ -1690,6 +1713,231 @@ function renderPeakRecordsIG(ctx: CanvasRenderingContext2D, s: PeakRecordsSlide)
   ctx.textBaseline = 'alphabetic';
 }
 
+function renderTrainingIG(ctx: CanvasRenderingContext2D, s: TrainingSlide): void {
+  drawTrackedMono(ctx, s.kicker, IG_PAD, 154, 22, C.yellow, 2.8);
+
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.font = `800 ${fitTextSize(ctx, s.titleLine1, 64, IG_CW, 800)}px ${FONT_SANS}`;
+  ctx.fillStyle = C.white;
+  ctx.fillText(s.titleLine1, IG_PAD, 236);
+
+  ctx.font = `800 ${fitTextSize(ctx, s.titleAccent, 64, IG_CW, 800)}px ${FONT_SANS}`;
+  ctx.fillStyle = C.yellow;
+  ctx.fillText(s.titleAccent, IG_PAD, 304);
+
+  const subBot = drawSubtitle(ctx, s.subtitle, IG_PAD, 360, IG_CW, 28, 40);
+
+  // Section 1: 3 Headline KPIs (Treinamentos, Exames, Promoções)
+  const kpiTop = subBot + 62;
+  const colW = IG_CW / 3;
+
+  // Col 1: Treinamentos
+  drawTrackedMono(ctx, 'TREINAMENTOS', IG_PAD, kpiTop, 18, C.cyan, 2.0);
+  ctx.textAlign = 'left';
+  ctx.font = `800 92px ${FONT_SANS}`;
+  ctx.fillStyle = C.cyan;
+  ctx.fillText(formatIntBR(s.trainingsTotal), IG_PAD, kpiTop + 92);
+  ctx.font = `400 22px ${FONT_SANS}`;
+  ctx.fillStyle = C.text74;
+  ctx.fillText(`${formatIntBR(s.studentsTrained)} alunos treinados`, IG_PAD, kpiTop + 130);
+
+  drawVerticalDivider(ctx, IG_PAD + colW - 14, kpiTop - 10, 148);
+
+  // Col 2: Exames
+  const c2X = IG_PAD + colW + 14;
+  drawTrackedMono(ctx, 'EXAMES PRÁTICOS', c2X, kpiTop, 18, C.green, 2.0);
+  ctx.font = `800 92px ${FONT_SANS}`;
+  ctx.fillStyle = C.green;
+  ctx.fillText(formatIntBR(s.examsTotal), c2X, kpiTop + 92);
+  ctx.font = `400 22px ${FONT_SANS}`;
+  ctx.fillStyle = C.text74;
+  ctx.fillText(`${formatIntBR(s.examsApproved)} aprov. · ${formatIntBR(s.examsFailed)} reprov.`, c2X, kpiTop + 130);
+
+  drawVerticalDivider(ctx, IG_PAD + colW * 2 - 6, kpiTop - 10, 148);
+
+  // Col 3: Promoções
+  const c3X = IG_PAD + colW * 2 + 22;
+  drawTrackedMono(ctx, 'PROMOÇÕES', c3X, kpiTop, 18, C.yellow, 2.0);
+  ctx.font = `800 92px ${FONT_SANS}`;
+  ctx.fillStyle = C.yellow;
+  ctx.fillText(formatIntBR(s.promotionsTotal), c3X, kpiTop + 92);
+  ctx.font = `400 22px ${FONT_SANS}`;
+  ctx.fillStyle = C.text74;
+  ctx.fillText('S1 ao C1 no ano', c3X, kpiTop + 130);
+
+  const r1Y = kpiTop + 168;
+  drawHorizontalRule(ctx, IG_PAD, r1Y, IG_CW);
+
+  // Section 2: Two side-by-side donuts (Aprovação 94% & Sweatbox 64%)
+  const donutCy = r1Y + 132;
+  const onlinePct = Math.max(0, 100 - s.sweatboxPct);
+
+  drawDonut(ctx, IG_PAD + 76, donutCy, 64, 19, s.approvalRatePct, C.green, 'APROVADOS');
+  const d1InfoX = IG_PAD + 166;
+  drawTrackedMono(ctx, 'TAXA DE APROVAÇÃO', d1InfoX, donutCy - 44, 16, C.green, 1.8);
+  ctx.textAlign = 'left';
+  ctx.font = `700 29px ${FONT_SANS}`;
+  ctx.fillStyle = C.white;
+  ctx.fillText(`${formatIntBR(s.examsApproved)} aprovados`, d1InfoX, donutCy - 4);
+  ctx.font = `400 21px ${FONT_SANS}`;
+  ctx.fillStyle = C.text74;
+  ctx.fillText(`${formatIntBR(s.examsFailed)} reprovados no ano`, d1InfoX, donutCy + 30);
+  ctx.font = `700 18px ${FONT_MONO}`;
+  ctx.fillStyle = C.green;
+  ctx.fillText(
+    `S2 ${s.examsByRating.S2} · S3 ${s.examsByRating.S3} · C1 ${s.examsByRating.C1}`,
+    d1InfoX,
+    donutCy + 64,
+  );
+
+  drawVerticalDivider(ctx, IG_WIDTH / 2, r1Y + 34, 196);
+
+  const d2BaseX = IG_WIDTH / 2 + 28;
+  drawDonut(ctx, d2BaseX + 76, donutCy, 64, 19, s.sweatboxPct, C.cyan, 'SWEATBOX');
+  const d2InfoX = d2BaseX + 166;
+  drawTrackedMono(ctx, 'AMBIENTE SIMULADO', d2InfoX, donutCy - 44, 16, C.cyan, 1.8);
+  ctx.textAlign = 'left';
+  ctx.font = `700 29px ${FONT_SANS}`;
+  ctx.fillStyle = C.white;
+  ctx.fillText(`${formatPctBR(s.sweatboxPct, 0)} Sweatbox`, d2InfoX, donutCy - 4);
+  ctx.font = `400 21px ${FONT_SANS}`;
+  ctx.fillStyle = C.text74;
+  ctx.fillText(`${formatPctBR(onlinePct, 0)} na rede online`, d2InfoX, donutCy + 30);
+  ctx.font = `700 18px ${FONT_MONO}`;
+  ctx.fillStyle = C.cyan;
+  ctx.fillText(`${formatIntBR(s.trainingsTotal)} sessões práticas`, d2InfoX, donutCy + 64);
+
+  const r2Y = r1Y + 264;
+  drawHorizontalRule(ctx, IG_PAD, r2Y, IG_CW);
+
+  // Section 3: Grouped Rating Distribution (S1, S2, S3, C1)
+  const hdrY = r2Y + 46;
+  drawTrackedMono(ctx, 'EVOLUÇÃO POR RATING', IG_PAD, hdrY, 18, C.text56, 2.0);
+
+  // Right-aligned legend
+  const legendItems: Array<{ label: string; color: string }> = [
+    { label: 'Treinamentos', color: C.cyan },
+    { label: 'Exames', color: C.green },
+    { label: 'Promoções', color: C.yellow },
+  ];
+  let legCursor = IG_PAD + IG_CW;
+  ctx.font = `600 18px ${FONT_SANS}`;
+  for (let i = legendItems.length - 1; i >= 0; i--) {
+    const it = legendItems[i];
+    const tw = ctx.measureText(it.label).width;
+    ctx.textAlign = 'right';
+    ctx.fillStyle = C.text82;
+    ctx.fillText(it.label, legCursor, hdrY);
+    ctx.fillStyle = it.color;
+    ctx.beginPath();
+    ctx.arc(legCursor - tw - 14, hdrY - 6, 6, 0, Math.PI * 2);
+    ctx.fill();
+    legCursor -= tw + 46;
+  }
+
+  const ratings: Array<{
+    code: string;
+    scope: string;
+    trainings: number;
+    exams: number | null;
+    promotions: number;
+  }> = [
+    { code: 'S1', scope: 'DEL / GND', trainings: s.trainingsByRating.S1, exams: null, promotions: s.promotionsByRating.S1 },
+    { code: 'S2', scope: 'TWR', trainings: s.trainingsByRating.S2, exams: s.examsByRating.S2, promotions: s.promotionsByRating.S2 },
+    { code: 'S3', scope: 'APP', trainings: s.trainingsByRating.S3, exams: s.examsByRating.S3, promotions: s.promotionsByRating.S3 },
+    { code: 'C1', scope: 'CTR', trainings: s.trainingsByRating.C1, exams: s.examsByRating.C1, promotions: s.promotionsByRating.C1 },
+  ];
+  const maxRatingVal = Math.max(
+    1,
+    ...ratings.flatMap((r) => [r.trainings, r.exams ?? 0, r.promotions]),
+  );
+
+  const rowStartY = hdrY + 46;
+  const rowStep = 114;
+  const barX = IG_PAD + 148;
+  const valColW = 104;
+  const barW = IG_CW - 148 - valColW;
+
+  ratings.forEach((r, idx) => {
+    const y = rowStartY + idx * rowStep;
+
+    // Rating label + VATSIM scope
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = `700 42px ${FONT_MONO}`;
+    ctx.fillStyle = C.white;
+    ctx.fillText(r.code, IG_PAD, y + 34);
+    ctx.font = `700 17px ${FONT_MONO}`;
+    ctx.fillStyle = C.text56;
+    ctx.fillText(r.scope, IG_PAD, y + 60);
+
+    // Bar 1: Treinamentos (Cyan)
+    drawProgressBar(ctx, barX, y, barW, 14, r.trainings / maxRatingVal, C.cyan);
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.font = `700 22px ${FONT_MONO}`;
+    ctx.fillStyle = C.cyan;
+    ctx.fillText(formatIntBR(r.trainings), IG_PAD + IG_CW, y + 7);
+
+    // Bar 2: Exames (Green or teórico for S1)
+    if (r.exams !== null) {
+      drawProgressBar(ctx, barX, y + 25, barW, 14, r.exams / maxRatingVal, C.green);
+      ctx.font = `700 22px ${FONT_MONO}`;
+      ctx.fillStyle = C.green;
+      ctx.fillText(formatIntBR(r.exams), IG_PAD + IG_CW, y + 32);
+    } else {
+      drawProgressBar(ctx, barX, y + 25, barW, 14, 0, C.green);
+      ctx.font = `400 17px ${FONT_MONO}`;
+      ctx.fillStyle = C.text48;
+      ctx.fillText('teórico', IG_PAD + IG_CW, y + 32);
+    }
+
+    // Bar 3: Promoções (Yellow)
+    drawProgressBar(ctx, barX, y + 50, barW, 14, r.promotions / maxRatingVal, C.yellow);
+    ctx.font = `700 22px ${FONT_MONO}`;
+    ctx.fillStyle = C.yellow;
+    ctx.fillText(formatIntBR(r.promotions), IG_PAD + IG_CW, y + 57);
+  });
+
+  ctx.textBaseline = 'alphabetic';
+
+  // Section 4: Equipe de Formação (Instrutores & Examinadores)
+  const r3Y = 1528;
+  drawHorizontalRule(ctx, IG_PAD, r3Y, IG_CW);
+
+  const teamY = r3Y + 44;
+  drawTrackedMono(ctx, 'INSTRUTORES ATIVOS', IG_PAD, teamY, 17, C.cyan, 2.0);
+  const instrStr = formatIntBR(s.activeInstructors);
+  ctx.textAlign = 'left';
+  ctx.font = `700 66px ${FONT_MONO}`;
+  ctx.fillStyle = C.white;
+  ctx.fillText(instrStr, IG_PAD, teamY + 72);
+  const instrW = ctx.measureText(instrStr).width;
+  ctx.font = `400 22px ${FONT_SANS}`;
+  ctx.fillStyle = C.text82;
+  ctx.fillText('instrutores conduziram', IG_PAD + instrW + 22, teamY + 42);
+  ctx.fillStyle = C.cyan;
+  ctx.font = `700 22px ${FONT_SANS}`;
+  ctx.fillText(`${formatIntBR(s.trainingsTotal)} sessões de treino`, IG_PAD + instrW + 22, teamY + 72);
+
+  drawVerticalDivider(ctx, IG_WIDTH / 2, r3Y + 26, 118);
+
+  const exX = IG_WIDTH / 2 + 30;
+  drawTrackedMono(ctx, 'EXAMINADORES ATIVOS', exX, teamY, 17, C.green, 2.0);
+  const examStr = formatIntBR(s.activeExaminers);
+  ctx.font = `700 66px ${FONT_MONO}`;
+  ctx.fillStyle = C.white;
+  ctx.fillText(examStr, exX, teamY + 72);
+  const examW = ctx.measureText(examStr).width;
+  ctx.font = `400 22px ${FONT_SANS}`;
+  ctx.fillStyle = C.text82;
+  ctx.fillText('examinadores aplicaram', exX + examW + 22, teamY + 42);
+  ctx.fillStyle = C.green;
+  ctx.font = `700 22px ${FONT_SANS}`;
+  ctx.fillText(`${formatIntBR(s.examsTotal)} exames práticos`, exX + examW + 22, teamY + 72);
+}
+
 function drawGaugeRow(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -2653,6 +2901,204 @@ function renderPeakRecordsDC(ctx: CanvasRenderingContext2D, s: PeakRecordsSlide)
   ctx.textBaseline = 'alphabetic';
 }
 
+function renderTrainingDC(ctx: CanvasRenderingContext2D, s: TrainingSlide): void {
+  // Left Editorial Column (x = 66..622)
+  drawTrackedMono(ctx, s.kicker, DL_X, 74, 17, C.yellow, 2.4);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.font = `800 ${fitTextSize(ctx, s.titleLine1, 48, DL_W, 800)}px ${FONT_SANS}`;
+  ctx.fillStyle = C.white;
+  ctx.fillText(s.titleLine1, DL_X, 134);
+  ctx.font = `800 ${fitTextSize(ctx, s.titleAccent, 48, DL_W, 800)}px ${FONT_SANS}`;
+  ctx.fillStyle = C.yellow;
+  ctx.fillText(s.titleAccent, DL_X, 188);
+
+  const subBot = drawSubtitle(ctx, s.subtitle, DL_X, 232, DL_W, 20, 29);
+
+  const r1Y = subBot + 34;
+  drawHorizontalRule(ctx, DL_X, r1Y, DL_W);
+
+  // 3 Headline KPIs
+  const kY = r1Y + 40;
+  const kColW = DL_W / 3;
+
+  drawTrackedMono(ctx, 'TREINAMENTOS', DL_X, kY, 14, C.cyan, 1.8);
+  ctx.font = `800 58px ${FONT_SANS}`;
+  ctx.fillStyle = C.cyan;
+  ctx.fillText(formatIntBR(s.trainingsTotal), DL_X, kY + 62);
+  ctx.font = `400 17px ${FONT_SANS}`;
+  ctx.fillStyle = C.text74;
+  ctx.fillText(`${formatIntBR(s.studentsTrained)} alunos`, DL_X, kY + 90);
+
+  const k2X = DL_X + kColW + 6;
+  drawTrackedMono(ctx, 'EXAMES', k2X, kY, 14, C.green, 1.8);
+  ctx.font = `800 58px ${FONT_SANS}`;
+  ctx.fillStyle = C.green;
+  ctx.fillText(formatIntBR(s.examsTotal), k2X, kY + 62);
+  ctx.font = `400 17px ${FONT_SANS}`;
+  ctx.fillStyle = C.text74;
+  ctx.fillText(`${formatIntBR(s.examsApproved)} aprov. · ${formatIntBR(s.examsFailed)} rep.`, k2X, kY + 90);
+
+  const k3X = DL_X + kColW * 2 + 12;
+  drawTrackedMono(ctx, 'PROMOÇÕES', k3X, kY, 14, C.yellow, 1.8);
+  ctx.font = `800 58px ${FONT_SANS}`;
+  ctx.fillStyle = C.yellow;
+  ctx.fillText(formatIntBR(s.promotionsTotal), k3X, kY + 62);
+  ctx.font = `400 17px ${FONT_SANS}`;
+  ctx.fillStyle = C.text74;
+  ctx.fillText('S1 ao C1 no ano', k3X, kY + 90);
+
+  const r2Y = kY + 116;
+  drawHorizontalRule(ctx, DL_X, r2Y, DL_W);
+
+  // Equipe de Formação (Instrutores & Examinadores)
+  const eqY = r2Y + 40;
+  drawTrackedMono(ctx, 'INSTRUTORES ATIVOS', DL_X, eqY, 14, C.cyan, 1.8);
+  ctx.font = `700 52px ${FONT_MONO}`;
+  ctx.fillStyle = C.white;
+  ctx.fillText(formatIntBR(s.activeInstructors), DL_X, eqY + 58);
+  ctx.font = `400 17px ${FONT_SANS}`;
+  ctx.fillStyle = C.text74;
+  ctx.fillText(`${formatIntBR(s.trainingsTotal)} sessões conduzidas`, DL_X, eqY + 86);
+
+  drawVerticalDivider(ctx, DL_X + DL_W / 2 - 6, eqY - 10, 108);
+
+  const eq2X = DL_X + DL_W / 2 + 18;
+  drawTrackedMono(ctx, 'EXAMINADORES ATIVOS', eq2X, eqY, 14, C.green, 1.8);
+  ctx.font = `700 52px ${FONT_MONO}`;
+  ctx.fillStyle = C.white;
+  ctx.fillText(formatIntBR(s.activeExaminers), eq2X, eqY + 58);
+  ctx.font = `400 17px ${FONT_SANS}`;
+  ctx.fillStyle = C.text74;
+  ctx.fillText(`${formatIntBR(s.examsTotal)} exames aplicados`, eq2X, eqY + 86);
+
+  // Right Infographic Stage (x = 696..1534)
+  // Top Half: 2 Donuts (Aprovação & Sweatbox)
+  const donutCy = 166;
+  const onlinePct = Math.max(0, 100 - s.sweatboxPct);
+
+  drawDonut(ctx, DR_X + 70, donutCy, 58, 17, s.approvalRatePct, C.green, 'APROVADOS');
+  const d1X = DR_X + 150;
+  drawTrackedMono(ctx, 'TAXA DE APROVAÇÃO', d1X, donutCy - 40, 14, C.green, 1.8);
+  ctx.textAlign = 'left';
+  ctx.font = `700 25px ${FONT_SANS}`;
+  ctx.fillStyle = C.white;
+  ctx.fillText(`${formatIntBR(s.examsApproved)} aprovados`, d1X, donutCy - 4);
+  ctx.font = `400 18px ${FONT_SANS}`;
+  ctx.fillStyle = C.text74;
+  ctx.fillText(`${formatIntBR(s.examsFailed)} reprovados no ano`, d1X, donutCy + 26);
+  ctx.font = `700 16px ${FONT_MONO}`;
+  ctx.fillStyle = C.green;
+  ctx.fillText(`S2 ${s.examsByRating.S2} · S3 ${s.examsByRating.S3} · C1 ${s.examsByRating.C1}`, d1X, donutCy + 56);
+
+  drawVerticalDivider(ctx, DR_X + DR_W / 2 - 4, 82, 168);
+
+  const d2BaseX = DR_X + DR_W / 2 + 20;
+  drawDonut(ctx, d2BaseX + 70, donutCy, 58, 17, s.sweatboxPct, C.cyan, 'SWEATBOX');
+  const d2X = d2BaseX + 150;
+  drawTrackedMono(ctx, 'AMBIENTE SIMULADO', d2X, donutCy - 40, 14, C.cyan, 1.8);
+  ctx.textAlign = 'left';
+  ctx.font = `700 25px ${FONT_SANS}`;
+  ctx.fillStyle = C.white;
+  ctx.fillText(`${formatPctBR(s.sweatboxPct, 0)} Sweatbox`, d2X, donutCy - 4);
+  ctx.font = `400 18px ${FONT_SANS}`;
+  ctx.fillStyle = C.text74;
+  ctx.fillText(`${formatPctBR(onlinePct, 0)} na rede online`, d2X, donutCy + 26);
+  ctx.font = `700 16px ${FONT_MONO}`;
+  ctx.fillStyle = C.cyan;
+  ctx.fillText(`${formatIntBR(s.studentsTrained)} alunos treinados`, d2X, donutCy + 56);
+
+  drawHorizontalRule(ctx, DR_X, 282, DR_W);
+
+  // Bottom Half: Grouped Horizontal Bars by Rating (S1..C1)
+  const hdrY = 326;
+  drawTrackedMono(ctx, 'EVOLUÇÃO POR RATING (S1 AO C1)', DR_X, hdrY, 16, C.text56, 2.0);
+
+  const legendItems: Array<{ label: string; color: string }> = [
+    { label: 'Treinamentos', color: C.cyan },
+    { label: 'Exames', color: C.green },
+    { label: 'Promoções', color: C.yellow },
+  ];
+  let legCursor = DR_X + DR_W;
+  ctx.font = `600 16px ${FONT_SANS}`;
+  for (let i = legendItems.length - 1; i >= 0; i--) {
+    const it = legendItems[i];
+    const tw = ctx.measureText(it.label).width;
+    ctx.textAlign = 'right';
+    ctx.fillStyle = C.text82;
+    ctx.fillText(it.label, legCursor, hdrY);
+    ctx.fillStyle = it.color;
+    ctx.beginPath();
+    ctx.arc(legCursor - tw - 12, hdrY - 5, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    legCursor -= tw + 38;
+  }
+
+  const ratings: Array<{
+    code: string;
+    scope: string;
+    trainings: number;
+    exams: number | null;
+    promotions: number;
+  }> = [
+    { code: 'S1', scope: 'DEL / GND', trainings: s.trainingsByRating.S1, exams: null, promotions: s.promotionsByRating.S1 },
+    { code: 'S2', scope: 'TWR', trainings: s.trainingsByRating.S2, exams: s.examsByRating.S2, promotions: s.promotionsByRating.S2 },
+    { code: 'S3', scope: 'APP', trainings: s.trainingsByRating.S3, exams: s.examsByRating.S3, promotions: s.promotionsByRating.S3 },
+    { code: 'C1', scope: 'CTR', trainings: s.trainingsByRating.C1, exams: s.examsByRating.C1, promotions: s.promotionsByRating.C1 },
+  ];
+  const maxRatingVal = Math.max(
+    1,
+    ...ratings.flatMap((r) => [r.trainings, r.exams ?? 0, r.promotions]),
+  );
+
+  const rowStartY = 376;
+  const rowStep = 114;
+  const barX = DR_X + 130;
+  const valColW = 92;
+  const barW = DR_W - 130 - valColW;
+
+  ratings.forEach((r, idx) => {
+    const y = rowStartY + idx * rowStep;
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = `700 36px ${FONT_MONO}`;
+    ctx.fillStyle = C.white;
+    ctx.fillText(r.code, DR_X, y + 30);
+    ctx.font = `700 15px ${FONT_MONO}`;
+    ctx.fillStyle = C.text56;
+    ctx.fillText(r.scope, DR_X, y + 54);
+
+    // Treinamentos
+    drawProgressBar(ctx, barX, y, barW, 13, r.trainings / maxRatingVal, C.cyan);
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.font = `700 20px ${FONT_MONO}`;
+    ctx.fillStyle = C.cyan;
+    ctx.fillText(formatIntBR(r.trainings), DR_X + DR_W, y + 6.5);
+
+    // Exames
+    if (r.exams !== null) {
+      drawProgressBar(ctx, barX, y + 23, barW, 13, r.exams / maxRatingVal, C.green);
+      ctx.font = `700 20px ${FONT_MONO}`;
+      ctx.fillStyle = C.green;
+      ctx.fillText(formatIntBR(r.exams), DR_X + DR_W, y + 29.5);
+    } else {
+      drawProgressBar(ctx, barX, y + 23, barW, 13, 0, C.green);
+      ctx.font = `400 15px ${FONT_MONO}`;
+      ctx.fillStyle = C.text48;
+      ctx.fillText('teórico', DR_X + DR_W, y + 29.5);
+    }
+
+    // Promoções
+    drawProgressBar(ctx, barX, y + 46, barW, 13, r.promotions / maxRatingVal, C.yellow);
+    ctx.font = `700 20px ${FONT_MONO}`;
+    ctx.fillStyle = C.yellow;
+    ctx.fillText(formatIntBR(r.promotions), DR_X + DR_W, y + 52.5);
+  });
+  ctx.textBaseline = 'alphabetic';
+}
+
 // ============================================================================
 // PUBLIC RENDER & EXPORT API
 // ============================================================================
@@ -2680,7 +3126,7 @@ export async function renderInfographicToCanvas(
   ctx.clearRect(0, 0, width, height);
 
   if (format === 'discord') {
-    await drawDiscordChrome(ctx, meta);
+    await drawDiscordChrome(ctx, meta, slide);
     switch (slide.kind) {
       case 'panorama': renderPanoramaDC(ctx, slide); break;
       case 'top-airports': renderTopAirportsDC(ctx, slide); break;
@@ -2692,9 +3138,10 @@ export async function renderInfographicToCanvas(
       case 'prime-time': renderPrimeTimeDC(ctx, slide); break;
       case 'team': renderTeamDC(ctx, slide); break;
       case 'peak-records': renderPeakRecordsDC(ctx, slide); break;
+      case 'training': renderTrainingDC(ctx, slide); break;
     }
   } else {
-    await drawInstagramChrome(ctx, meta);
+    await drawInstagramChrome(ctx, meta, slide);
     switch (slide.kind) {
       case 'panorama': renderPanoramaIG(ctx, slide); break;
       case 'top-airports': renderTopAirportsIG(ctx, slide); break;
@@ -2706,6 +3153,7 @@ export async function renderInfographicToCanvas(
       case 'prime-time': renderPrimeTimeIG(ctx, slide); break;
       case 'team': renderTeamIG(ctx, slide); break;
       case 'peak-records': renderPeakRecordsIG(ctx, slide); break;
+      case 'training': renderTrainingIG(ctx, slide); break;
     }
     if (options.showSafeZones) {
       drawSafeZones(ctx);

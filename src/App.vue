@@ -58,7 +58,7 @@
               @click="exportZip('both')"
             >
               <FluxIcon name="file-zipper" :size="14" />
-              <span>{{ exportingZip ? 'Gerando ZIP…' : 'Baixar ZIP (20)' }}</span>
+              <span>{{ exportingZip ? 'Gerando ZIP…' : `Baixar ZIP (${edition.slides.length * 2})` }}</span>
             </button>
             <FluxSecondaryButton
               :icon-leading="isDark ? 'sun' : 'moon'"
@@ -378,7 +378,10 @@ function resetAllToDefault(): void {
   edition.value = createDefaultEdition();
   activeSlideId.value = edition.value.slides[0].id;
   dirty.value = false;
-  showSnackbar({ color: 'info', message: 'Todos os 10 infográficos foram restaurados para os dados padrão de 2026.' });
+  showSnackbar({
+    color: 'info',
+    message: `Todos os ${edition.value.slides.length} infográficos foram restaurados para os dados padrão de 2026.`,
+  });
 }
 
 function saveEdition(): void {

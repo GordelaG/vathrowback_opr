@@ -519,6 +519,96 @@
             @click="appendToList('eventAirports', { icao: 'SBSV', city: 'Salvador', movements: 590 })"
           />
         </template>
+
+        <!-- 11: TRAINING -->
+        <template v-else-if="slide.kind === 'training'">
+          <div class="form-grid-2">
+            <FluxFormField label="Título linha 1">
+              <FluxFormInput :model-value="slide.titleLine1" @update:model-value="(v) => patch({ titleLine1: String(v ?? '') })" />
+            </FluxFormField>
+            <FluxFormField label="Linha 2 (amarelo)">
+              <FluxFormInput :model-value="slide.titleAccent" @update:model-value="(v) => patch({ titleAccent: String(v ?? '') })" />
+            </FluxFormField>
+          </div>
+          <FluxFormField label="Subtítulo">
+            <FluxFormTextArea :model-value="slide.subtitle" :rows="2" @update:model-value="(v) => patch({ subtitle: String(v ?? '') })" />
+          </FluxFormField>
+          <FluxDivider>Período e Fonte Próprios</FluxDivider>
+          <div class="form-grid-2">
+            <FluxFormField label="Período (rodapé)">
+              <input class="num-input mono" :value="slide.periodOverride ?? ''" @input="patch({ periodOverride: strVal($event) })" />
+            </FluxFormField>
+            <FluxFormField label="Fonte (rodapé)">
+              <input class="num-input" :value="slide.sourceOverride ?? ''" @input="patch({ sourceOverride: strVal($event) })" />
+            </FluxFormField>
+          </div>
+          <FluxDivider>Resumo do Departamento</FluxDivider>
+          <div class="form-grid-2">
+            <FluxFormField label="Treinamentos">
+              <input class="num-input" type="number" min="0" :value="slide.trainingsTotal" @input="numPatch('trainingsTotal', $event)" />
+            </FluxFormField>
+            <FluxFormField label="Alunos treinados">
+              <input class="num-input" type="number" min="0" :value="slide.studentsTrained" @input="numPatch('studentsTrained', $event)" />
+            </FluxFormField>
+            <FluxFormField label="Exames práticos">
+              <input class="num-input" type="number" min="0" :value="slide.examsTotal" @input="numPatch('examsTotal', $event)" />
+            </FluxFormField>
+            <FluxFormField label="Taxa de aprovação (%)">
+              <input class="num-input" type="number" min="0" max="100" :value="slide.approvalRatePct" @input="numPatch('approvalRatePct', $event)" />
+            </FluxFormField>
+            <FluxFormField label="Exames aprovados">
+              <input class="num-input" type="number" min="0" :value="slide.examsApproved" @input="numPatch('examsApproved', $event)" />
+            </FluxFormField>
+            <FluxFormField label="Exames reprovados">
+              <input class="num-input" type="number" min="0" :value="slide.examsFailed" @input="numPatch('examsFailed', $event)" />
+            </FluxFormField>
+            <FluxFormField label="Total de promoções">
+              <input class="num-input" type="number" min="0" :value="slide.promotionsTotal" @input="numPatch('promotionsTotal', $event)" />
+            </FluxFormField>
+            <FluxFormField label="Sweatbox (%)">
+              <input class="num-input" type="number" min="0" max="100" :value="slide.sweatboxPct" @input="numPatch('sweatboxPct', $event)" />
+            </FluxFormField>
+            <FluxFormField label="Instrutores ativos">
+              <input class="num-input" type="number" min="0" :value="slide.activeInstructors" @input="numPatch('activeInstructors', $event)" />
+            </FluxFormField>
+            <FluxFormField label="Examinadores ativos">
+              <input class="num-input" type="number" min="0" :value="slide.activeExaminers" @input="numPatch('activeExaminers', $event)" />
+            </FluxFormField>
+          </div>
+          <FluxDivider>Distribuição por Rating (S1 ao C1)</FluxDivider>
+          <div class="bars-editor-list">
+            <div class="row-grid-training-rating rating-head">
+              <span>Rating</span>
+              <span>Treinos</span>
+              <span>Exames</span>
+              <span>Promoções</span>
+            </div>
+            <div class="row-grid-training-rating">
+              <span class="mono heatmap-day">S1</span>
+              <input class="mini-input mono" type="number" min="0" :value="slide.trainingsByRating.S1" @input="patchNested('trainingsByRating', { S1: numVal($event) })" />
+              <span class="mono rating-na">teórico</span>
+              <input class="mini-input mono" type="number" min="0" :value="slide.promotionsByRating.S1" @input="patchNested('promotionsByRating', { S1: numVal($event) })" />
+            </div>
+            <div class="row-grid-training-rating">
+              <span class="mono heatmap-day">S2</span>
+              <input class="mini-input mono" type="number" min="0" :value="slide.trainingsByRating.S2" @input="patchNested('trainingsByRating', { S2: numVal($event) })" />
+              <input class="mini-input mono" type="number" min="0" :value="slide.examsByRating.S2" @input="patchNested('examsByRating', { S2: numVal($event) })" />
+              <input class="mini-input mono" type="number" min="0" :value="slide.promotionsByRating.S2" @input="patchNested('promotionsByRating', { S2: numVal($event) })" />
+            </div>
+            <div class="row-grid-training-rating">
+              <span class="mono heatmap-day">S3</span>
+              <input class="mini-input mono" type="number" min="0" :value="slide.trainingsByRating.S3" @input="patchNested('trainingsByRating', { S3: numVal($event) })" />
+              <input class="mini-input mono" type="number" min="0" :value="slide.examsByRating.S3" @input="patchNested('examsByRating', { S3: numVal($event) })" />
+              <input class="mini-input mono" type="number" min="0" :value="slide.promotionsByRating.S3" @input="patchNested('promotionsByRating', { S3: numVal($event) })" />
+            </div>
+            <div class="row-grid-training-rating">
+              <span class="mono heatmap-day">C1</span>
+              <input class="mini-input mono" type="number" min="0" :value="slide.trainingsByRating.C1" @input="patchNested('trainingsByRating', { C1: numVal($event) })" />
+              <input class="mini-input mono" type="number" min="0" :value="slide.examsByRating.C1" @input="patchNested('examsByRating', { C1: numVal($event) })" />
+              <input class="mini-input mono" type="number" min="0" :value="slide.promotionsByRating.C1" @input="patchNested('promotionsByRating', { C1: numVal($event) })" />
+            </div>
+          </div>
+        </template>
       </div>
     </FluxPaneBody>
 

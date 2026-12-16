@@ -1,6 +1,6 @@
 # VATBRZ Operações — Estúdio de Infográficos
 
-Aplicação estática em Vue 3 + TypeScript + **Flux UI (`@flux-ui/components`)** no padrão visual da **VATSIM Brasil (`vatbrz_web`)** para editar manualmente e exportar os **10 infográficos minimalistas da Retrospectiva** em dois formatos prontos para publicação:
+Aplicação estática em Vue 3 + TypeScript + **Flux UI (`@flux-ui/components`)** no padrão visual da **VATSIM Brasil (`vatbrz_web`)** para editar manualmente e exportar os **11 infográficos minimalistas da Retrospectiva** (Operações + Departamento de Treinamento) em dois formatos prontos para publicação:
 
 - **Instagram Stories:** `1080×1920` (9:16)
 - **Discord:** `1600×900` (16:9 widescreen em duas colunas)
@@ -8,9 +8,9 @@ Aplicação estática em Vue 3 + TypeScript + **Flux UI (`@flux-ui/components`)*
 ## Como funciona
 
 - **100% manual e instantâneo no navegador:** sem leitura de PDF, sem OCR e sem dependências de backend ou APIs externas.
-- **Edição em tempo real:** ajuste ano, período, fonte e todos os dados estruturados de cada um dos 10 infográficos (rankings, rotas, proporções, mapa de calor semanal ATC, matriz de novos controladores e recordes) com pré-visualização imediata em **Instagram** e **Discord**.
+- **Edição em tempo real:** ajuste ano, período, fonte e todos os dados estruturados de cada um dos 11 infográficos (rankings, rotas, proporções, mapa de calor semanal ATC, matriz de novos controladores, recordes e Departamento de Treinamento) com pré-visualização imediata em **Instagram** e **Discord**.
 - **Identidade VATBRZ fiel:** fundo limpo com gradiente `#050A2D` → `#0054DB`, arcos de radar minimalistas sem grade de fundo ou caixas retangulares, tipografia **Ubuntu Sans** e **Ubuntu Sans Mono**, destaques em `#FEDF00`, logo oficial `vatbrz` com estrelas verdes (`#0DDB6E`) e barra inferior verde → amarelo (`#10C658` → `#EAC315`).
-- **Exportação organizada:** baixe PNG individual numerado (`01-panorama-2026.png` até `10-dias-de-pico-e-recordes.png`), ZIP por formato ou ZIP completo com as pastas `infografico/` e `infografico_discord/`, além de backup/restauração em JSON e salvamento local no navegador.
+- **Exportação organizada:** baixe PNG individual numerado (`01-panorama-2026.png` até `11-departamento-de-treinamento.png`), ZIP por formato ou ZIP completo com as pastas `infografico/` e `infografico_discord/`, além de backup/restauração em JSON e salvamento local no navegador.
 
 ## Scripts
 
