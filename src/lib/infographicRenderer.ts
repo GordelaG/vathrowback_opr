@@ -524,54 +524,69 @@ async function drawDiscordChrome(
   drawBottomBar(ctx, DC_WIDTH, DC_HEIGHT, 20);
 }
 
+const IG_SAFE_TOP = 250;
+const IG_SAFE_BOTTOM = 250;
+const IG_SAFE_SIDE = 64;
+
 function drawSafeZones(ctx: CanvasRenderingContext2D): void {
   ctx.save();
-  ctx.strokeStyle = 'rgba(254, 223, 0, 0.45)';
+  ctx.strokeStyle = 'rgba(254, 223, 0, 0.55)';
   ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
   ctx.lineWidth = 2;
   ctx.setLineDash([12, 10]);
-  ctx.fillRect(0, 0, IG_WIDTH, 220);
-  ctx.strokeRect(56, 220, IG_WIDTH - 112, IG_HEIGHT - 440);
-  ctx.fillRect(0, IG_HEIGHT - 220, IG_WIDTH, 220);
+  ctx.fillRect(0, 0, IG_WIDTH, IG_SAFE_TOP);
+  ctx.strokeRect(
+    IG_SAFE_SIDE,
+    IG_SAFE_TOP,
+    IG_WIDTH - IG_SAFE_SIDE * 2,
+    IG_HEIGHT - IG_SAFE_TOP - IG_SAFE_BOTTOM,
+  );
+  ctx.fillRect(0, IG_HEIGHT - IG_SAFE_BOTTOM, IG_WIDTH, IG_SAFE_BOTTOM);
   ctx.setLineDash([]);
-  ctx.font = `600 20px ${FONT_SANS}`;
-  ctx.fillStyle = 'rgba(254, 223, 0, 0.85)';
+  ctx.font = `600 19px ${FONT_SANS}`;
+  ctx.fillStyle = 'rgba(254, 223, 0, 0.88)';
   ctx.textAlign = 'left';
-  ctx.fillText('ZONA DE CABEÇALHO INSTAGRAM STORIES', 72, 202);
-  ctx.fillText('ZONA DE RESPOSTA INSTAGRAM STORIES', 72, IG_HEIGHT - 236);
+  ctx.fillText('ZONA DE CABEÇALHO INSTAGRAM STORIES (250px)', 76, IG_SAFE_TOP - 16);
+  ctx.fillText('ZONA INFERIOR / RODAPÉ INSTAGRAM STORIES (250px)', 76, IG_HEIGHT - IG_SAFE_BOTTOM + 28);
   ctx.restore();
 }
 
 // ============================================================================
 // INSTAGRAM SLIDE RENDERERS (1080 x 1920)
+// All primary content strictly inside safe zone: x = 76..1004, y = 250..1670
+// (Footer source, VATBRZ logo, and gradient bar stay cleanly below y = 1700)
 // ============================================================================
 const IG_PAD = 76;
 const IG_CW = IG_WIDTH - IG_PAD * 2; // 928px
+const IG_KICKER_Y = 278;
+const IG_TITLE1_Y = 350;
+const IG_TITLE2_Y = 414;
+const IG_SUB_Y = 466;
 
 function renderPanoramaIG(ctx: CanvasRenderingContext2D, s: PanoramaSlide): void {
-  drawTrackedMono(ctx, s.kicker, IG_PAD, 154, 22, C.yellow, 2.8);
+  drawTrackedMono(ctx, s.kicker, IG_PAD, IG_KICKER_Y, 21, C.yellow, 2.8);
 
-  const t1Size = fitTextSize(ctx, s.titleLine1, 98, IG_CW, 800);
+  const t1Size = fitTextSize(ctx, s.titleLine1, 90, IG_CW, 800);
   ctx.font = `800 ${t1Size}px ${FONT_SANS}`;
   ctx.fillStyle = C.white;
   ctx.textAlign = 'left';
-  ctx.fillText(s.titleLine1, IG_PAD, 268);
+  ctx.fillText(s.titleLine1, IG_PAD, 376);
 
-  const t2Size = fitTextSize(ctx, s.titleLine2, 98, IG_CW, 800);
+  const t2Size = fitTextSize(ctx, s.titleLine2, 90, IG_CW, 800);
   ctx.font = `800 ${t2Size}px ${FONT_SANS}`;
   ctx.fillStyle = C.yellow;
-  ctx.fillText(s.titleLine2, IG_PAD, 362);
+  ctx.fillText(s.titleLine2, IG_PAD, 464);
 
-  const subBot = drawSubtitle(ctx, s.subtitle, IG_PAD, 424, IG_CW, 30, 42);
+  const subBot = drawSubtitle(ctx, s.subtitle, IG_PAD, 518, IG_CW, 28, 39);
 
-  const heroLabelY = subBot + 96;
+  const heroLabelY = subBot + 82;
   drawTrackedMono(ctx, s.heroLabel, IG_PAD, heroLabelY, 20, C.yellow, 2.4);
 
   const heroVal = formatIntBR(s.totalMovements);
-  const heroSize = fitTextSize(ctx, heroVal, 160, IG_CW, 800);
+  const heroSize = fitTextSize(ctx, heroVal, 152, IG_CW, 800);
   ctx.font = `800 ${heroSize}px ${FONT_SANS}`;
   ctx.fillStyle = C.yellow;
-  ctx.fillText(heroVal, IG_PAD, heroLabelY + 148);
+  ctx.fillText(heroVal, IG_PAD, heroLabelY + 142);
 
   drawRunsLine(
     ctx,
@@ -581,23 +596,23 @@ function renderPanoramaIG(ctx: CanvasRenderingContext2D, s: PanoramaSlide): void
       { text: ' brasileiros', weight: 400, color: C.text88 },
     ],
     IG_PAD,
-    heroLabelY + 206,
-    31,
+    heroLabelY + 198,
+    30,
   );
 
-  const ruleY = heroLabelY + 266;
+  const ruleY = heroLabelY + 252;
   drawHorizontalRule(ctx, IG_PAD, ruleY, IG_CW);
 
   const col1X = IG_PAD;
   const col2X = IG_PAD + 488;
-  const row1Y = ruleY + 96;
-  const row2Y = row1Y + 262;
+  const row1Y = ruleY + 86;
+  const row2Y = row1Y + 246;
 
   // KPI 1: Voos
   drawTrackedMono(ctx, 'VOOS NO BRASIL', col1X, row1Y, 19, C.text56, 2.2);
-  ctx.font = `800 84px ${FONT_SANS}`;
+  ctx.font = `800 82px ${FONT_SANS}`;
   ctx.fillStyle = C.white;
-  ctx.fillText(formatIntBR(s.totalFlights), col1X, row1Y + 84);
+  ctx.fillText(formatIntBR(s.totalFlights), col1X, row1Y + 82);
   drawRunsLine(
     ctx,
     [
@@ -607,28 +622,28 @@ function renderPanoramaIG(ctx: CanvasRenderingContext2D, s: PanoramaSlide): void
       { text: ' internac.', weight: 400, color: C.text74 },
     ],
     col1X,
-    row1Y + 128,
+    row1Y + 124,
     24,
   );
 
   // KPI 2: Pilotos
   drawTrackedMono(ctx, 'PILOTOS DISTINTOS', col2X, row1Y, 19, C.text56, 2.2);
-  ctx.font = `800 84px ${FONT_SANS}`;
+  ctx.font = `800 82px ${FONT_SANS}`;
   ctx.fillStyle = C.cyan;
-  ctx.fillText(formatIntBR(s.totalPilots), col2X, row1Y + 84);
+  ctx.fillText(formatIntBR(s.totalPilots), col2X, row1Y + 82);
   ctx.font = `400 24px ${FONT_SANS}`;
   ctx.fillStyle = C.text74;
-  ctx.fillText('voaram no espaço aéreo BR', col2X, row1Y + 128);
+  ctx.fillText('voaram no espaço aéreo BR', col2X, row1Y + 124);
 
   // KPI 3: Horas ATC
   drawTrackedMono(ctx, 'CONTROLE DE TRÁFEGO', col1X, row2Y, 19, C.text56, 2.2);
   const atcNum = formatIntBR(s.totalAtcHours);
-  ctx.font = `800 84px ${FONT_SANS}`;
+  ctx.font = `800 82px ${FONT_SANS}`;
   ctx.fillStyle = C.green;
-  ctx.fillText(atcNum, col1X, row2Y + 84);
+  ctx.fillText(atcNum, col1X, row2Y + 82);
   const atcW = ctx.measureText(atcNum).width;
-  ctx.font = `800 48px ${FONT_SANS}`;
-  ctx.fillText('h', col1X + atcW + 2, row2Y + 84);
+  ctx.font = `800 46px ${FONT_SANS}`;
+  ctx.fillText('h', col1X + atcW + 2, row2Y + 82);
   drawRunsLine(
     ctx,
     [
@@ -637,15 +652,15 @@ function renderPanoramaIG(ctx: CanvasRenderingContext2D, s: PanoramaSlide): void
       { text: ' de serviço ATC', weight: 400, color: C.text74 },
     ],
     col1X,
-    row2Y + 128,
+    row2Y + 124,
     24,
   );
 
   // KPI 4: Controladores
   drawTrackedMono(ctx, 'CONTROLADORES ATIVOS', col2X, row2Y, 19, C.text56, 2.2);
-  ctx.font = `800 84px ${FONT_SANS}`;
+  ctx.font = `800 82px ${FONT_SANS}`;
   ctx.fillStyle = C.yellow;
-  ctx.fillText(formatIntBR(s.totalControllers), col2X, row2Y + 84);
+  ctx.fillText(formatIntBR(s.totalControllers), col2X, row2Y + 82);
   drawRunsLine(
     ctx,
     [
@@ -654,13 +669,13 @@ function renderPanoramaIG(ctx: CanvasRenderingContext2D, s: PanoramaSlide): void
       { text: ' ativas no país', weight: 400, color: C.text74 },
     ],
     col2X,
-    row2Y + 128,
+    row2Y + 124,
     24,
   );
 }
 
 function renderTopAirportsIG(ctx: CanvasRenderingContext2D, s: TopAirportsSlide): void {
-  drawTrackedMono(ctx, s.kicker, IG_PAD, 154, 22, C.yellow, 2.8);
+  drawTrackedMono(ctx, s.kicker, IG_PAD, IG_KICKER_Y, 21, C.yellow, 2.8);
   drawRunsLine(
     ctx,
     [
@@ -668,19 +683,19 @@ function renderTopAirportsIG(ctx: CanvasRenderingContext2D, s: TopAirportsSlide)
       { text: s.titleAccent, color: C.yellow },
     ],
     IG_PAD,
-    236,
-    64,
+    IG_TITLE1_Y,
+    60,
   );
-  ctx.font = `800 64px ${FONT_SANS}`;
+  ctx.font = `800 60px ${FONT_SANS}`;
   ctx.fillStyle = C.white;
-  ctx.fillText(s.titleLine2, IG_PAD, 304);
+  ctx.fillText(s.titleLine2, IG_PAD, IG_TITLE2_Y);
 
-  const subBot = drawSubtitle(ctx, s.subtitle, IG_PAD, 360, IG_CW, 29, 40);
+  const subBot = drawSubtitle(ctx, s.subtitle, IG_PAD, IG_SUB_Y, IG_CW, 27, 37);
 
   const items = s.airports.slice(0, 12);
   const maxMov = Math.max(...items.map((a) => a.movements), 1);
-  const startY = subBot + 70;
-  const endY = 1570;
+  const startY = subBot + 56;
+  const endY = 1528;
   const step = items.length > 1 ? (endY - startY) / (items.length - 1) : 76;
 
   items.forEach((a, idx) => {
@@ -690,45 +705,45 @@ function renderTopAirportsIG(ctx: CanvasRenderingContext2D, s: TopAirportsSlide)
 
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
-    ctx.font = `700 ${isTop ? 33 : 29}px ${FONT_MONO}`;
+    ctx.font = `700 ${isTop ? 32 : 28}px ${FONT_MONO}`;
     ctx.fillStyle = isTop ? C.yellow : C.white;
     ctx.fillText(a.icao, IG_PAD, cy);
 
-    ctx.font = `400 23px ${FONT_SANS}`;
+    ctx.font = `400 22px ${FONT_SANS}`;
     ctx.fillStyle = isTop ? 'rgba(255,255,255,0.96)' : C.text74;
-    ctx.fillText(a.city, IG_PAD + 116, cy);
+    ctx.fillText(a.city, IG_PAD + 114, cy);
     const cityW = ctx.measureText(a.city).width;
-    ctx.font = `400 18px ${FONT_MONO}`;
+    ctx.font = `400 17px ${FONT_MONO}`;
     ctx.fillStyle = C.text48;
-    ctx.fillText(a.uf, IG_PAD + 116 + cityW + 8, cy + 1);
+    ctx.fillText(a.uf, IG_PAD + 114 + cityW + 8, cy + 1);
 
     const barX = IG_PAD + 344;
     const barW = 446;
-    const barH = isTop ? 25 : 19;
+    const barH = isTop ? 24 : 18;
     const barCol = isTop ? C.yellow : isTop3 ? C.cyan : C.barMuted;
     drawProgressBar(ctx, barX, cy - barH / 2, barW, barH, a.movements / maxMov, barCol);
 
     ctx.textAlign = 'right';
-    ctx.font = `700 ${isTop ? 30 : 25}px ${FONT_MONO}`;
+    ctx.font = `700 ${isTop ? 29 : 25}px ${FONT_MONO}`;
     ctx.fillStyle = isTop ? C.yellow : C.white;
     ctx.fillText(formatIntBR(a.movements), IG_PAD + IG_CW, cy);
   });
 
   ctx.textBaseline = 'alphabetic';
-  drawHorizontalRule(ctx, IG_PAD, 1620, IG_CW);
+  drawHorizontalRule(ctx, IG_PAD, 1582, IG_CW);
   ctx.textAlign = 'left';
-  ctx.font = `400 24px ${FONT_SANS}`;
+  ctx.font = `400 23px ${FONT_SANS}`;
   ctx.fillStyle = C.text74;
-  ctx.fillText(`Top 5 concentraram ${formatPctBR(s.top5SharePct)} dos movimentos`, IG_PAD, 1666);
+  ctx.fillText(`Top 5 concentraram ${formatPctBR(s.top5SharePct)} dos movimentos`, IG_PAD, 1632);
 
   ctx.textAlign = 'right';
-  ctx.font = `700 26px ${FONT_MONO}`;
+  ctx.font = `700 25px ${FONT_MONO}`;
   ctx.fillStyle = C.cyan;
-  ctx.fillText(`${formatIntBR(s.totalAerodromes)} AERÓDROMOS`, IG_PAD + IG_CW, 1666);
+  ctx.fillText(`${formatIntBR(s.totalAerodromes)} AERÓDROMOS`, IG_PAD + IG_CW, 1632);
 }
 
 function renderFlightNetworkIG(ctx: CanvasRenderingContext2D, s: FlightNetworkSlide): void {
-  drawTrackedMono(ctx, s.kicker, IG_PAD, 154, 22, C.yellow, 2.8);
+  drawTrackedMono(ctx, s.kicker, IG_PAD, IG_KICKER_Y, 21, C.yellow, 2.8);
   drawRunsLine(
     ctx,
     [
@@ -736,96 +751,96 @@ function renderFlightNetworkIG(ctx: CanvasRenderingContext2D, s: FlightNetworkSl
       { text: s.titleAccent, color: C.yellow },
     ],
     IG_PAD,
-    236,
-    64,
+    IG_TITLE1_Y,
+    60,
   );
-  ctx.font = `800 64px ${FONT_SANS}`;
+  ctx.font = `800 60px ${FONT_SANS}`;
   ctx.fillStyle = C.white;
-  ctx.fillText(s.titleLine2, IG_PAD, 304);
+  ctx.fillText(s.titleLine2, IG_PAD, IG_TITLE2_Y);
 
-  const subBot = drawSubtitle(ctx, s.subtitle, IG_PAD, 360, IG_CW, 29, 40);
+  const subBot = drawSubtitle(ctx, s.subtitle, IG_PAD, IG_SUB_Y, IG_CW, 27, 37);
 
   const total = Math.max(1, s.domesticFlights + s.internationalFlights);
   const domPct = (s.domesticFlights / total) * 100;
   const intlPct = 100 - domPct;
 
-  const barY = subBot + 48;
-  const barH = 52;
+  const barY = subBot + 38;
+  const barH = 48;
   const gap = 8;
   const domW = Math.max(180, Math.round(((IG_CW - gap) * domPct) / 100));
   const intlW = IG_CW - gap - domW;
 
   ctx.fillStyle = C.yellow;
-  roundRect(ctx, IG_PAD, barY, domW, barH, 26);
+  roundRect(ctx, IG_PAD, barY, domW, barH, 24);
   ctx.fill();
   ctx.fillStyle = C.cyan;
-  roundRect(ctx, IG_PAD + domW + gap, barY, intlW, barH, 26);
+  roundRect(ctx, IG_PAD + domW + gap, barY, intlW, barH, 24);
   ctx.fill();
 
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
-  ctx.font = `800 26px ${FONT_SANS}`;
+  ctx.font = `800 25px ${FONT_SANS}`;
   ctx.fillStyle = C.navyTop;
-  ctx.fillText(`${formatPctBR(domPct)} DOMÉSTICOS`, IG_PAD + 24, barY + barH / 2 + 1);
+  ctx.fillText(`${formatPctBR(domPct)} DOMÉSTICOS`, IG_PAD + 22, barY + barH / 2 + 1);
 
   ctx.textAlign = 'center';
-  ctx.font = `800 25px ${FONT_SANS}`;
+  ctx.font = `800 24px ${FONT_SANS}`;
   ctx.fillText(formatPctBR(intlPct), IG_PAD + domW + gap + intlW / 2, barY + barH / 2 + 1);
 
   ctx.textBaseline = 'alphabetic';
-  const statY = barY + 96;
-  drawTrackedMono(ctx, 'VOOS DOMÉSTICOS', IG_PAD, statY, 19, C.yellow, 2.2);
+  const statY = barY + 86;
+  drawTrackedMono(ctx, 'VOOS DOMÉSTICOS', IG_PAD, statY, 18, C.yellow, 2.2);
   ctx.textAlign = 'left';
-  ctx.font = `800 66px ${FONT_SANS}`;
+  ctx.font = `800 62px ${FONT_SANS}`;
   ctx.fillStyle = C.white;
-  ctx.fillText(formatIntBR(s.domesticFlights), IG_PAD, statY + 68);
+  ctx.fillText(formatIntBR(s.domesticFlights), IG_PAD, statY + 62);
 
   const c2 = IG_PAD + 488;
-  drawTrackedMono(ctx, 'VOOS INTERNACIONAIS', c2, statY, 19, C.cyan, 2.2);
-  ctx.font = `800 66px ${FONT_SANS}`;
+  drawTrackedMono(ctx, 'VOOS INTERNACIONAIS', c2, statY, 18, C.cyan, 2.2);
+  ctx.font = `800 62px ${FONT_SANS}`;
   ctx.fillStyle = C.white;
-  ctx.fillText(formatIntBR(s.internationalFlights), c2, statY + 68);
+  ctx.fillText(formatIntBR(s.internationalFlights), c2, statY + 62);
 
-  drawHorizontalRule(ctx, IG_PAD, statY + 106, IG_CW);
+  drawHorizontalRule(ctx, IG_PAD, statY + 96, IG_CW);
 
   // Top International Route Arc
-  const arcTop = statY + 152;
-  drawTrackedMono(ctx, 'ROTA INTERNACIONAL #1 DO ANO', IG_PAD, arcTop, 19, C.cyan, 2.2);
+  const arcTop = statY + 138;
+  drawTrackedMono(ctx, 'ROTA INTERNACIONAL #1 DO ANO', IG_PAD, arcTop, 18, C.cyan, 2.2);
 
   ctx.textAlign = 'left';
-  ctx.font = `700 62px ${FONT_MONO}`;
+  ctx.font = `700 58px ${FONT_MONO}`;
   ctx.fillStyle = C.white;
-  ctx.fillText(s.topIntlRoute.origin, IG_PAD, arcTop + 74);
-  ctx.font = `400 23px ${FONT_SANS}`;
+  ctx.fillText(s.topIntlRoute.origin, IG_PAD, arcTop + 68);
+  ctx.font = `400 22px ${FONT_SANS}`;
   ctx.fillStyle = C.text74;
-  ctx.fillText(s.topIntlRoute.originCity, IG_PAD, arcTop + 108);
+  ctx.fillText(s.topIntlRoute.originCity, IG_PAD, arcTop + 100);
 
   ctx.textAlign = 'right';
-  ctx.font = `700 62px ${FONT_MONO}`;
+  ctx.font = `700 58px ${FONT_MONO}`;
   ctx.fillStyle = C.yellow;
-  ctx.fillText(s.topIntlRoute.destination, IG_PAD + IG_CW, arcTop + 74);
-  ctx.font = `400 23px ${FONT_SANS}`;
+  ctx.fillText(s.topIntlRoute.destination, IG_PAD + IG_CW, arcTop + 68);
+  ctx.font = `400 22px ${FONT_SANS}`;
   ctx.fillStyle = C.text74;
-  ctx.fillText(s.topIntlRoute.destinationCity, IG_PAD + IG_CW, arcTop + 108);
+  ctx.fillText(s.topIntlRoute.destinationCity, IG_PAD + IG_CW, arcTop + 100);
 
-  drawFlightArc(ctx, IG_WIDTH / 2 - 140, arcTop + 26, 280, 56);
+  drawFlightArc(ctx, IG_WIDTH / 2 - 140, arcTop + 22, 280, 52);
   ctx.textAlign = 'center';
-  ctx.font = `700 28px ${FONT_MONO}`;
+  ctx.font = `700 27px ${FONT_MONO}`;
   ctx.fillStyle = C.yellow;
-  ctx.fillText(`${formatIntBR(s.topIntlRoute.flights)} VOOS`, IG_WIDTH / 2, arcTop + 114);
+  ctx.fillText(`${formatIntBR(s.topIntlRoute.flights)} VOOS`, IG_WIDTH / 2, arcTop + 106);
 
-  const r2Y = arcTop + 148;
+  const r2Y = arcTop + 136;
   drawHorizontalRule(ctx, IG_PAD, r2Y, IG_CW);
 
   // Top 8 Partners
-  const pLabelY = r2Y + 46;
-  drawTrackedMono(ctx, 'TOP 8 PARCEIROS INTERNACIONAIS (VOLUME RELATIVO)', IG_PAD, pLabelY, 19, C.text56, 2.0);
+  const pLabelY = r2Y + 42;
+  drawTrackedMono(ctx, 'TOP 8 PARCEIROS INTERNACIONAIS (VOLUME RELATIVO)', IG_PAD, pLabelY, 18, C.text56, 2.0);
 
   const partners = s.partners.slice(0, 8);
   const maxW = Math.max(...partners.map((p) => p.weight), 1);
-  const pStartY = pLabelY + 52;
-  const pEndY = 1648;
-  const pStep = partners.length > 1 ? (pEndY - pStartY) / (partners.length - 1) : 74;
+  const pStartY = pLabelY + 48;
+  const pEndY = 1628;
+  const pStep = partners.length > 1 ? (pEndY - pStartY) / (partners.length - 1) : 70;
 
   partners.forEach((p, idx) => {
     const cy = pStartY + idx * pStep;
@@ -835,20 +850,20 @@ function renderFlightNetworkIG(ctx: CanvasRenderingContext2D, s: FlightNetworkSl
     ctx.fillStyle = idx === 0 ? C.yellow : idx === 1 ? C.cyan : C.text56;
     ctx.fillText(p.code, IG_PAD, cy);
 
-    ctx.font = `${idx === 0 ? 800 : 600} 26px ${FONT_SANS}`;
+    ctx.font = `${idx === 0 ? 800 : 600} 25px ${FONT_SANS}`;
     ctx.fillStyle = idx === 0 ? C.yellow : C.white;
     ctx.fillText(p.name, IG_PAD + 74, cy);
 
     const barX = IG_PAD + 310;
     const barW = IG_CW - 310;
     const col = idx === 0 ? C.yellow : idx === 1 ? C.cyan : C.barMuted;
-    drawProgressBar(ctx, barX, cy - 10, barW, 20, p.weight / maxW, col);
+    drawProgressBar(ctx, barX, cy - 9, barW, 19, p.weight / maxW, col);
   });
   ctx.textBaseline = 'alphabetic';
 }
 
 function renderTopRoutesIG(ctx: CanvasRenderingContext2D, s: TopRoutesSlide): void {
-  drawTrackedMono(ctx, s.kicker, IG_PAD, 154, 22, C.yellow, 2.8);
+  drawTrackedMono(ctx, s.kicker, IG_PAD, IG_KICKER_Y, 21, C.yellow, 2.8);
   drawRunsLine(
     ctx,
     [
@@ -856,32 +871,32 @@ function renderTopRoutesIG(ctx: CanvasRenderingContext2D, s: TopRoutesSlide): vo
       { text: s.titleAccent, color: C.yellow },
     ],
     IG_PAD,
-    236,
-    64,
+    IG_TITLE1_Y,
+    60,
   );
-  ctx.font = `800 64px ${FONT_SANS}`;
+  ctx.font = `800 60px ${FONT_SANS}`;
   ctx.fillStyle = C.white;
-  ctx.fillText(s.titleLine2, IG_PAD, 304);
+  ctx.fillText(s.titleLine2, IG_PAD, IG_TITLE2_Y);
 
-  const subBot = drawSubtitle(ctx, s.subtitle, IG_PAD, 360, IG_CW, 29, 40);
+  const subBot = drawSubtitle(ctx, s.subtitle, IG_PAD, IG_SUB_Y, IG_CW, 27, 37);
 
   // Dual-direction Ponte Aérea
-  const bY = subBot + 56;
+  const bY = subBot + 42;
   ctx.textAlign = 'left';
-  ctx.font = `700 72px ${FONT_MONO}`;
+  ctx.font = `700 68px ${FONT_MONO}`;
   ctx.fillStyle = C.yellow;
-  ctx.fillText(s.bridge.from, IG_PAD, bY + 62);
-  ctx.font = `400 23px ${FONT_SANS}`;
+  ctx.fillText(s.bridge.from, IG_PAD, bY + 58);
+  ctx.font = `400 22px ${FONT_SANS}`;
   ctx.fillStyle = C.text74;
-  ctx.fillText(s.bridge.fromCity, IG_PAD, bY + 98);
+  ctx.fillText(s.bridge.fromCity, IG_PAD, bY + 92);
 
   ctx.textAlign = 'right';
-  ctx.font = `700 72px ${FONT_MONO}`;
+  ctx.font = `700 68px ${FONT_MONO}`;
   ctx.fillStyle = C.white;
-  ctx.fillText(s.bridge.to, IG_PAD + IG_CW, bY + 62);
-  ctx.font = `400 23px ${FONT_SANS}`;
+  ctx.fillText(s.bridge.to, IG_PAD + IG_CW, bY + 58);
+  ctx.font = `400 22px ${FONT_SANS}`;
   ctx.fillStyle = C.text74;
-  ctx.fillText(s.bridge.toCity, IG_PAD + IG_CW, bY + 98);
+  ctx.fillText(s.bridge.toCity, IG_PAD + IG_CW, bY + 92);
 
   const midL = IG_PAD + 216;
   const midR = IG_PAD + IG_CW - 216;
@@ -894,46 +909,46 @@ function renderTopRoutesIG(ctx: CanvasRenderingContext2D, s: TopRoutesSlide): vo
   ctx.fillStyle = g1;
   ctx.fillRect(midL, bY + 10, midW - 142, 4);
   ctx.textAlign = 'right';
-  ctx.font = `700 29px ${FONT_MONO}`;
+  ctx.font = `700 28px ${FONT_MONO}`;
   ctx.fillStyle = C.yellow;
   ctx.fillText(`${formatIntBR(s.bridge.outboundFlights)} ▶`, midR, bY + 20);
 
   // Total pill
   const totalBridge = s.bridge.outboundFlights + s.bridge.inboundFlights;
   const pillText = `${formatIntBR(totalBridge)} VOOS TOTAIS`;
-  ctx.font = `800 22px ${FONT_SANS}`;
-  const pillW = Math.max(250, ctx.measureText(pillText).width + 44);
+  ctx.font = `800 21px ${FONT_SANS}`;
+  const pillW = Math.max(246, ctx.measureText(pillText).width + 42);
   const pillX = IG_WIDTH / 2 - pillW / 2;
   ctx.fillStyle = C.yellow;
-  roundRect(ctx, pillX, bY + 34, pillW, 42, 21);
+  roundRect(ctx, pillX, bY + 32, pillW, 40, 20);
   ctx.fill();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = C.navyTop;
-  ctx.fillText(pillText, IG_WIDTH / 2, bY + 56);
+  ctx.fillText(pillText, IG_WIDTH / 2, bY + 53);
 
   // Inbound line
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
-  ctx.font = `700 29px ${FONT_MONO}`;
+  ctx.font = `700 28px ${FONT_MONO}`;
   ctx.fillStyle = C.cyan;
-  ctx.fillText(`◀ ${formatIntBR(s.bridge.inboundFlights)}`, midL, bY + 108);
-  const g2 = ctx.createLinearGradient(midL + 142, bY + 100, midR, bY + 100);
+  ctx.fillText(`◀ ${formatIntBR(s.bridge.inboundFlights)}`, midL, bY + 102);
+  const g2 = ctx.createLinearGradient(midL + 142, bY + 94, midR, bY + 94);
   g2.addColorStop(0, C.cyan);
   g2.addColorStop(1, 'rgba(53, 201, 247, 0.2)');
   ctx.fillStyle = g2;
-  ctx.fillRect(midL + 142, bY + 98, midW - 142, 4);
+  ctx.fillRect(midL + 142, bY + 92, midW - 142, 4);
 
-  const r1Y = bY + 146;
+  const r1Y = bY + 132;
   drawHorizontalRule(ctx, IG_PAD, r1Y, IG_CW);
 
   // Top 8 Domestic Routes
-  drawTrackedMono(ctx, 'TOP 8 ROTAS DOMÉSTICAS', IG_PAD, r1Y + 46, 19, C.text56, 2.2);
+  drawTrackedMono(ctx, 'TOP 8 ROTAS DOMÉSTICAS', IG_PAD, r1Y + 42, 18, C.text56, 2.2);
   const routes = s.routes.slice(0, 8);
   const maxFl = Math.max(...routes.map((r) => r.flights), 1);
-  const rtStartY = r1Y + 92;
-  const rtEndY = 1488;
-  const rtStep = routes.length > 1 ? (rtEndY - rtStartY) / (routes.length - 1) : 92;
+  const rtStartY = r1Y + 84;
+  const rtEndY = 1446;
+  const rtStep = routes.length > 1 ? (rtEndY - rtStartY) / (routes.length - 1) : 84;
 
   routes.forEach((rt, idx) => {
     const y = rtStartY + idx * rtStep;
@@ -948,20 +963,20 @@ function renderTopRoutesIG(ctx: CanvasRenderingContext2D, s: TopRoutesSlide): vo
       ],
       IG_PAD,
       y,
-      24,
+      23,
     );
 
     ctx.textAlign = 'right';
-    ctx.font = `700 26px ${FONT_MONO}`;
+    ctx.font = `700 25px ${FONT_MONO}`;
     ctx.fillStyle = idx === 0 ? C.yellow : C.white;
     ctx.fillText(formatIntBR(rt.flights), IG_PAD + IG_CW, y);
 
-    drawProgressBar(ctx, IG_PAD, y + 12, IG_CW, 14, Math.max(0.14, rt.flights / maxFl), barCol);
+    drawProgressBar(ctx, IG_PAD, y + 11, IG_CW, 13, Math.max(0.14, rt.flights / maxFl), barCol);
   });
 
   // Regional Corridors
-  drawHorizontalRule(ctx, IG_PAD, 1546, IG_CW);
-  const cY = 1588;
+  drawHorizontalRule(ctx, IG_PAD, 1506, IG_CW);
+  const cY = 1546;
   const corridors = s.corridors.slice(0, 3);
   const colW = IG_CW / 3;
   corridors.forEach((cor, idx) => {
@@ -969,17 +984,17 @@ function renderTopRoutesIG(ctx: CanvasRenderingContext2D, s: TopRoutesSlide): vo
     const col = idx === 0 ? C.yellow : idx === 1 ? C.cyan : C.text56;
     drawTrackedMono(ctx, `CORREDOR #${idx + 1}`, x, cY, 17, col, 2.0);
     ctx.textAlign = 'left';
-    ctx.font = `400 22px ${FONT_SANS}`;
+    ctx.font = `400 21px ${FONT_SANS}`;
     ctx.fillStyle = C.text74;
-    ctx.fillText(cor.label, x, cY + 32);
-    ctx.font = `700 40px ${FONT_MONO}`;
+    ctx.fillText(cor.label, x, cY + 30);
+    ctx.font = `700 38px ${FONT_MONO}`;
     ctx.fillStyle = C.white;
-    ctx.fillText(formatIntBR(cor.flights), x, cY + 80);
+    ctx.fillText(formatIntBR(cor.flights), x, cY + 76);
   });
 }
 
 function renderPilotsFleetIG(ctx: CanvasRenderingContext2D, s: PilotsFleetSlide): void {
-  drawTrackedMono(ctx, s.kicker, IG_PAD, 154, 22, C.yellow, 2.8);
+  drawTrackedMono(ctx, s.kicker, IG_PAD, IG_KICKER_Y, 21, C.yellow, 2.8);
   drawRunsLine(
     ctx,
     [
@@ -987,8 +1002,8 @@ function renderPilotsFleetIG(ctx: CanvasRenderingContext2D, s: PilotsFleetSlide)
       { text: s.titleAccentLine1, color: C.yellow },
     ],
     IG_PAD,
-    236,
-    64,
+    IG_TITLE1_Y,
+    60,
   );
   drawRunsLine(
     ctx,
@@ -997,47 +1012,47 @@ function renderPilotsFleetIG(ctx: CanvasRenderingContext2D, s: PilotsFleetSlide)
       { text: s.titleLine2After, color: C.white },
     ],
     IG_PAD,
-    304,
-    64,
+    IG_TITLE2_Y,
+    60,
   );
 
-  const subBot = drawSubtitle(ctx, s.subtitle, IG_PAD, 360, IG_CW, 29, 40);
+  const subBot = drawSubtitle(ctx, s.subtitle, IG_PAD, IG_SUB_Y, IG_CW, 27, 37);
 
   // Donut + pilot regularity
-  const donutCy = subBot + 188;
-  drawDonut(ctx, IG_PAD + 144, donutCy, 112, 32, s.regularFlightsPct);
+  const donutCy = subBot + 158;
+  drawDonut(ctx, IG_PAD + 132, donutCy, 98, 28, s.regularFlightsPct);
 
-  const infoX = IG_PAD + 332;
-  const infoW = IG_CW - 332;
-  drawTrackedMono(ctx, 'PILOTOS REGULARES (6+ MESES)', infoX, donutCy - 92, 19, C.yellow, 2.0);
+  const infoX = IG_PAD + 308;
+  const infoW = IG_CW - 308;
+  drawTrackedMono(ctx, 'PILOTOS REGULARES (6+ MESES)', infoX, donutCy - 80, 18, C.yellow, 2.0);
   const descText = `Apenas ${formatPctBR(s.regularPilotsPct, 0)} dos pilotos realizaram ${formatPctBR(s.regularFlightsPct, 0)} de todos os voos do ano.`;
-  drawSubtitle(ctx, descText, infoX, donutCy - 46, infoW, 30, 40, C.white);
+  drawSubtitle(ctx, descText, infoX, donutCy - 38, infoW, 28, 37, C.white);
 
   ctx.textAlign = 'left';
-  ctx.font = `700 46px ${FONT_MONO}`;
+  ctx.font = `700 42px ${FONT_MONO}`;
   ctx.fillStyle = C.cyan;
-  ctx.fillText(formatPctBR(s.oneFlightPilotsPct, 0), infoX, donutCy + 90);
-  ctx.font = `400 21px ${FONT_SANS}`;
+  ctx.fillText(formatPctBR(s.oneFlightPilotsPct, 0), infoX, donutCy + 78);
+  ctx.font = `400 20px ${FONT_SANS}`;
   ctx.fillStyle = C.text74;
-  ctx.fillText('voaram 1 vez no ano', infoX, donutCy + 122);
+  ctx.fillText('voaram 1 vez no ano', infoX, donutCy + 108);
 
-  ctx.font = `700 46px ${FONT_MONO}`;
+  ctx.font = `700 42px ${FONT_MONO}`;
   ctx.fillStyle = C.white;
-  ctx.fillText(formatIntBR(s.totalPilots), infoX + 250, donutCy + 90);
-  ctx.font = `400 21px ${FONT_SANS}`;
+  ctx.fillText(formatIntBR(s.totalPilots), infoX + 250, donutCy + 78);
+  ctx.font = `400 20px ${FONT_SANS}`;
   ctx.fillStyle = C.text74;
-  ctx.fillText('pilotos distintos', infoX + 250, donutCy + 122);
+  ctx.fillText('pilotos distintos', infoX + 250, donutCy + 108);
 
-  const r1Y = donutCy + 168;
+  const r1Y = donutCy + 144;
   drawHorizontalRule(ctx, IG_PAD, r1Y, IG_CW);
 
   // Top 8 Aircraft
-  drawTrackedMono(ctx, 'TOP 8 AERONAVES MAIS VOADAS NO BRASIL', IG_PAD, r1Y + 46, 19, C.text56, 2.0);
+  drawTrackedMono(ctx, 'TOP 8 AERONAVES MAIS VOADAS NO BRASIL', IG_PAD, r1Y + 42, 18, C.text56, 2.0);
   const list = s.aircraft.slice(0, 8);
   const maxW = Math.max(...list.map((a) => a.weight), 1);
-  const aStartY = r1Y + 96;
-  const aEndY = 1484;
-  const aStep = list.length > 1 ? (aEndY - aStartY) / (list.length - 1) : 76;
+  const aStartY = r1Y + 88;
+  const aEndY = 1448;
+  const aStep = list.length > 1 ? (aEndY - aStartY) / (list.length - 1) : 72;
 
   list.forEach((ac, idx) => {
     const cy = aStartY + idx * aStep;
@@ -1048,37 +1063,37 @@ function renderPilotsFleetIG(ctx: CanvasRenderingContext2D, s: PilotsFleetSlide)
     ctx.fillStyle = idx === 0 ? C.yellow : C.text48;
     ctx.fillText(`#${idx + 1}`, IG_PAD, cy);
 
-    ctx.font = `700 28px ${FONT_MONO}`;
+    ctx.font = `700 27px ${FONT_MONO}`;
     ctx.fillStyle = idx === 0 ? C.yellow : C.white;
     ctx.fillText(ac.icao, IG_PAD + 58, cy);
 
-    ctx.font = `400 24px ${FONT_SANS}`;
+    ctx.font = `400 23px ${FONT_SANS}`;
     ctx.fillStyle = C.text88;
     ctx.fillText(ac.model, IG_PAD + 174, cy);
 
-    drawProgressBar(ctx, IG_PAD + 462, cy - 10, IG_CW - 462, 20, ac.weight / maxW, col);
+    drawProgressBar(ctx, IG_PAD + 462, cy - 9, IG_CW - 462, 19, ac.weight / maxW, col);
   });
 
   // Top 3 Airlines
   ctx.textBaseline = 'alphabetic';
-  drawHorizontalRule(ctx, IG_PAD, 1544, IG_CW);
-  drawTrackedMono(ctx, 'TOP 3 COMPANHIAS MAIS VOADAS (CALLSIGN ICAO)', IG_PAD, 1584, 18, C.text56, 2.0);
+  drawHorizontalRule(ctx, IG_PAD, 1500, IG_CW);
+  drawTrackedMono(ctx, 'TOP 3 COMPANHIAS MAIS VOADAS (CALLSIGN ICAO)', IG_PAD, 1538, 17, C.text56, 2.0);
   const airlines = s.airlines.slice(0, 3);
   const colW = IG_CW / 3;
   airlines.forEach((al, idx) => {
     const x = IG_PAD + idx * colW;
     ctx.textAlign = 'left';
-    ctx.font = `700 50px ${FONT_MONO}`;
+    ctx.font = `700 46px ${FONT_MONO}`;
     ctx.fillStyle = idx === 0 ? C.yellow : idx === 1 ? C.white : C.cyan;
-    ctx.fillText(al.icao, x, 1644);
+    ctx.fillText(al.icao, x, 1594);
     ctx.font = `400 21px ${FONT_SANS}`;
     ctx.fillStyle = C.text82;
-    ctx.fillText(al.name, x, 1676);
+    ctx.fillText(al.name, x, 1626);
   });
 }
 
 function renderAtcRankingIG(ctx: CanvasRenderingContext2D, s: AtcRankingSlide): void {
-  drawTrackedMono(ctx, s.kicker, IG_PAD, 154, 22, C.yellow, 2.8);
+  drawTrackedMono(ctx, s.kicker, IG_PAD, IG_KICKER_Y, 21, C.yellow, 2.8);
   drawRunsLine(
     ctx,
     [
@@ -1086,36 +1101,36 @@ function renderAtcRankingIG(ctx: CanvasRenderingContext2D, s: AtcRankingSlide): 
       { text: s.titleLine1After, color: C.white },
     ],
     IG_PAD,
-    236,
-    64,
+    IG_TITLE1_Y,
+    60,
   );
-  ctx.font = `800 64px ${FONT_SANS}`;
+  ctx.font = `800 60px ${FONT_SANS}`;
   ctx.fillStyle = C.white;
-  ctx.fillText(s.titleLine2, IG_PAD, 304);
+  ctx.fillText(s.titleLine2, IG_PAD, IG_TITLE2_Y);
 
-  const subBot = drawSubtitle(ctx, s.subtitle, IG_PAD, 360, IG_CW, 29, 40);
+  const subBot = drawSubtitle(ctx, s.subtitle, IG_PAD, IG_SUB_Y, IG_CW, 27, 37);
 
   // Legend
-  const legY = subBot + 44;
+  const legY = subBot + 38;
   let lx = IG_PAD;
   (['APP', 'CTR', 'TWR', 'GND'] as AtcPositionType[]).forEach((t) => {
     ctx.fillStyle = ATC_COLORS[t];
     ctx.beginPath();
     ctx.arc(lx + 7, legY - 7, 7, 0, Math.PI * 2);
     ctx.fill();
-    ctx.font = `700 21px ${FONT_MONO}`;
+    ctx.font = `700 20px ${FONT_MONO}`;
     ctx.fillStyle = C.text88;
     ctx.textAlign = 'left';
     ctx.fillText(t, lx + 24, legY);
-    lx += 116;
+    lx += 114;
   });
 
   // Top 8 Positions
   const items = s.positions.slice(0, 8);
   const maxH = Math.max(...items.map((p) => p.hours), 1);
-  const pStartY = legY + 64;
-  const pEndY = 1482;
-  const pStep = items.length > 1 ? (pEndY - pStartY) / (items.length - 1) : 120;
+  const pStartY = legY + 54;
+  const pEndY = 1442;
+  const pStep = items.length > 1 ? (pEndY - pStartY) / (items.length - 1) : 112;
 
   items.forEach((p, idx) => {
     const y = pStartY + idx * pStep;
@@ -1128,46 +1143,46 @@ function renderAtcRankingIG(ctx: CanvasRenderingContext2D, s: AtcRankingSlide): 
       ],
       IG_PAD,
       y,
-      28,
+      27,
     );
 
     const sessStr = ` (${formatIntBR(p.sessions)})`;
     ctx.textAlign = 'right';
-    ctx.font = `400 20px ${FONT_MONO}`;
+    ctx.font = `400 19px ${FONT_MONO}`;
     ctx.fillStyle = C.text56;
     ctx.fillText(sessStr, IG_PAD + IG_CW, y);
     const sessW = ctx.measureText(sessStr).width;
 
-    ctx.font = `700 29px ${FONT_MONO}`;
+    ctx.font = `700 28px ${FONT_MONO}`;
     ctx.fillStyle = C.white;
     ctx.fillText(formatHoursBR(p.hours), IG_PAD + IG_CW - sessW, y);
 
-    drawProgressBar(ctx, IG_PAD, y + 14, IG_CW, 19, p.hours / maxH, col);
+    drawProgressBar(ctx, IG_PAD, y + 13, IG_CW, 18, p.hours / maxH, col);
   });
 
   // Layer leaders
-  drawHorizontalRule(ctx, IG_PAD, 1546, IG_CW);
+  drawHorizontalRule(ctx, IG_PAD, 1506, IG_CW);
   const leaders = s.leaders.slice(0, 3);
   const colW = IG_CW / 3;
   leaders.forEach((ld, idx) => {
     const x = IG_PAD + idx * colW;
-    drawTrackedMono(ctx, ld.roleLabel, x, 1588, 17, accentHex(ld.color), 2.0);
+    drawTrackedMono(ctx, ld.roleLabel, x, 1546, 17, accentHex(ld.color), 2.0);
     ctx.textAlign = 'left';
-    ctx.font = `700 44px ${FONT_MONO}`;
+    ctx.font = `700 42px ${FONT_MONO}`;
     ctx.fillStyle = C.white;
-    ctx.fillText(ld.icao, x, 1638);
+    ctx.fillText(ld.icao, x, 1594);
     ctx.font = `400 21px ${FONT_SANS}`;
     ctx.fillStyle = C.text74;
-    ctx.fillText(`${formatHoursBR(ld.hours)} · ${ld.controllers} ATCs`, x, 1672);
+    ctx.fillText(`${formatHoursBR(ld.hours)} · ${ld.controllers} ATCs`, x, 1626);
   });
 }
 
 function renderAirspaceLayersIG(ctx: CanvasRenderingContext2D, s: AirspaceLayersSlide): void {
-  drawTrackedMono(ctx, s.kicker, IG_PAD, 154, 22, C.yellow, 2.8);
-  ctx.font = `800 64px ${FONT_SANS}`;
+  drawTrackedMono(ctx, s.kicker, IG_PAD, IG_KICKER_Y, 21, C.yellow, 2.8);
+  ctx.font = `800 60px ${FONT_SANS}`;
   ctx.fillStyle = C.white;
   ctx.textAlign = 'left';
-  ctx.fillText(s.titleLine1, IG_PAD, 236);
+  ctx.fillText(s.titleLine1, IG_PAD, IG_TITLE1_Y);
   drawRunsLine(
     ctx,
     [
@@ -1175,19 +1190,19 @@ function renderAirspaceLayersIG(ctx: CanvasRenderingContext2D, s: AirspaceLayers
       { text: s.titleAccent, color: C.yellow },
     ],
     IG_PAD,
-    304,
-    64,
+    IG_TITLE2_Y,
+    60,
   );
 
-  const subBot = drawSubtitle(ctx, s.subtitle, IG_PAD, 360, IG_CW, 29, 40);
+  const subBot = drawSubtitle(ctx, s.subtitle, IG_PAD, IG_SUB_Y, IG_CW, 27, 37);
 
   const axisX = IG_PAD + 12;
   const contentX = IG_PAD + 48;
   const contentW = IG_CW - 48;
 
   // Vertical glowing altitude line
-  const lineTop = subBot + 72;
-  const lineBot = 1656;
+  const lineTop = subBot + 54;
+  const lineBot = 1618;
   const axisGrad = ctx.createLinearGradient(axisX, lineTop, axisX, lineBot);
   axisGrad.addColorStop(0, C.cyan);
   axisGrad.addColorStop(0.42, C.yellow);
@@ -1204,7 +1219,7 @@ function renderAirspaceLayersIG(ctx: CanvasRenderingContext2D, s: AirspaceLayers
     }
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.arc(axisX, y, 11, 0, Math.PI * 2);
+    ctx.arc(axisX, y, 10, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   };
@@ -1217,52 +1232,52 @@ function renderAirspaceLayersIG(ctx: CanvasRenderingContext2D, s: AirspaceLayers
     `FL245+ · CONTROLE DE ÁREA (CTR) · ${formatDecimalBR(s.ctr.perHour)} ATEND./HORA`,
     contentX,
     y1 + 6,
-    18,
+    17,
     C.cyan,
     1.8,
   );
   ctx.textAlign = 'left';
-  ctx.font = `700 64px ${FONT_MONO}`;
+  ctx.font = `700 60px ${FONT_MONO}`;
   ctx.fillStyle = C.white;
-  ctx.fillText(s.ctr.callsign, contentX, y1 + 82);
-  ctx.font = `400 24px ${FONT_SANS}`;
+  ctx.fillText(s.ctr.callsign, contentX, y1 + 76);
+  ctx.font = `400 23px ${FONT_SANS}`;
   ctx.fillStyle = C.text74;
-  ctx.fillText(`${s.ctr.name} · ${s.ctr.sessions} sessões · ${s.ctr.controllers} controladores`, contentX, y1 + 120);
+  ctx.fillText(`${s.ctr.name} · ${s.ctr.sessions} sessões · ${s.ctr.controllers} controladores`, contentX, y1 + 112);
 
   ctx.textAlign = 'right';
-  ctx.font = `700 54px ${FONT_MONO}`;
+  ctx.font = `700 52px ${FONT_MONO}`;
   ctx.fillStyle = C.cyan;
-  ctx.fillText(formatIntBR(s.ctr.handled), IG_PAD + IG_CW, y1 + 82);
-  ctx.font = `400 21px ${FONT_SANS}`;
+  ctx.fillText(formatIntBR(s.ctr.handled), IG_PAD + IG_CW, y1 + 76);
+  ctx.font = `400 20px ${FONT_SANS}`;
   ctx.fillStyle = C.text74;
-  ctx.fillText(`atendidos · ${formatHoursBR(s.ctr.hours)}`, IG_PAD + IG_CW, y1 + 118);
+  ctx.fillText(`atendidos · ${formatHoursBR(s.ctr.hours)}`, IG_PAD + IG_CW, y1 + 110);
 
-  drawHorizontalRule(ctx, contentX, y1 + 186, contentW);
+  drawHorizontalRule(ctx, contentX, y1 + 170, contentW);
 
   // Layer 2: APP
-  const y2 = y1 + 258;
+  const y2 = y1 + 240;
   drawNode(y2, C.yellow);
-  drawTrackedMono(ctx, `TMA · APROXIMAÇÃO (APP) · ${s.app.badge}`, contentX, y2 + 6, 18, C.yellow, 1.8);
+  drawTrackedMono(ctx, `TMA · APROXIMAÇÃO (APP) · ${s.app.badge}`, contentX, y2 + 6, 17, C.yellow, 1.8);
   ctx.textAlign = 'left';
-  ctx.font = `700 64px ${FONT_MONO}`;
+  ctx.font = `700 60px ${FONT_MONO}`;
   ctx.fillStyle = C.yellow;
-  ctx.fillText(s.app.callsign, contentX, y2 + 82);
-  ctx.font = `400 24px ${FONT_SANS}`;
+  ctx.fillText(s.app.callsign, contentX, y2 + 76);
+  ctx.font = `400 23px ${FONT_SANS}`;
   ctx.fillStyle = C.text74;
-  ctx.fillText(`${s.app.name} · ${s.app.sessions} sessões · ${s.app.controllers} controladores`, contentX, y2 + 120);
+  ctx.fillText(`${s.app.name} · ${s.app.sessions} sessões · ${s.app.controllers} controladores`, contentX, y2 + 112);
 
   ctx.textAlign = 'right';
-  ctx.font = `700 54px ${FONT_MONO}`;
+  ctx.font = `700 52px ${FONT_MONO}`;
   ctx.fillStyle = C.white;
-  ctx.fillText(formatIntBR(s.app.handled), IG_PAD + IG_CW, y2 + 82);
-  ctx.font = `400 21px ${FONT_SANS}`;
+  ctx.fillText(formatIntBR(s.app.handled), IG_PAD + IG_CW, y2 + 76);
+  ctx.font = `400 20px ${FONT_SANS}`;
   ctx.fillStyle = C.text74;
-  ctx.fillText(`atendidos · ${formatHoursBR(s.app.hours)}`, IG_PAD + IG_CW, y2 + 118);
+  ctx.fillText(`atendidos · ${formatHoursBR(s.app.hours)}`, IG_PAD + IG_CW, y2 + 110);
 
-  drawHorizontalRule(ctx, contentX, y2 + 186, contentW);
+  drawHorizontalRule(ctx, contentX, y2 + 170, contentW);
 
   // Layer 3: Aerodrome
-  const y3 = y2 + 258;
+  const y3 = y2 + 240;
   const totalAdHours = s.aerodrome.twrHours + s.aerodrome.gndHours + s.aerodrome.delHours;
   drawNode(y3, C.green);
   drawTrackedMono(
@@ -1270,28 +1285,28 @@ function renderAirspaceLayersIG(ctx: CanvasRenderingContext2D, s: AirspaceLayers
     `AERÓDROMO · DEL + GND + TWR · ${formatDecimalBR(totalAdHours)} HORAS TOTAIS`,
     contentX,
     y3 + 6,
-    18,
+    17,
     C.green,
     1.8,
   );
   ctx.textAlign = 'left';
-  ctx.font = `700 64px ${FONT_MONO}`;
+  ctx.font = `700 60px ${FONT_MONO}`;
   ctx.fillStyle = C.white;
-  ctx.fillText(s.aerodrome.icao, contentX, y3 + 82);
-  ctx.font = `400 24px ${FONT_SANS}`;
+  ctx.fillText(s.aerodrome.icao, contentX, y3 + 76);
+  ctx.font = `400 23px ${FONT_SANS}`;
   ctx.fillStyle = C.text74;
-  ctx.fillText(s.aerodrome.name, contentX, y3 + 120);
+  ctx.fillText(s.aerodrome.name, contentX, y3 + 112);
 
   ctx.textAlign = 'right';
-  ctx.font = `700 54px ${FONT_MONO}`;
+  ctx.font = `700 52px ${FONT_MONO}`;
   ctx.fillStyle = C.green;
-  ctx.fillText(formatIntBR(s.aerodrome.handled), IG_PAD + IG_CW, y3 + 82);
-  ctx.font = `400 21px ${FONT_SANS}`;
+  ctx.fillText(formatIntBR(s.aerodrome.handled), IG_PAD + IG_CW, y3 + 76);
+  ctx.font = `400 20px ${FONT_SANS}`;
   ctx.fillStyle = C.text74;
-  ctx.fillText('movimentos atendidos', IG_PAD + IG_CW, y3 + 118);
+  ctx.fillText('movimentos atendidos', IG_PAD + IG_CW, y3 + 110);
 
   // Stacked TWR / GND / DEL bar
-  const sbY = y3 + 148;
+  const sbY = y3 + 138;
   const denom = Math.max(0.1, totalAdHours);
   const gap = 6;
   const delW = Math.max(14, Math.round(((contentW - gap * 2) * s.aerodrome.delHours) / denom));
@@ -1299,29 +1314,29 @@ function renderAirspaceLayersIG(ctx: CanvasRenderingContext2D, s: AirspaceLayers
   const gndW = Math.max(24, contentW - gap * 2 - twrW - delW);
 
   ctx.fillStyle = C.green;
-  roundRect(ctx, contentX, sbY, twrW, 20, 10);
+  roundRect(ctx, contentX, sbY, twrW, 19, 9.5);
   ctx.fill();
   ctx.fillStyle = C.cyan;
-  roundRect(ctx, contentX + twrW + gap, sbY, gndW, 20, 10);
+  roundRect(ctx, contentX + twrW + gap, sbY, gndW, 19, 9.5);
   ctx.fill();
   ctx.fillStyle = C.yellow;
-  roundRect(ctx, contentX + twrW + gndW + gap * 2, sbY, delW, 20, 10);
+  roundRect(ctx, contentX + twrW + gndW + gap * 2, sbY, delW, 19, 9.5);
   ctx.fill();
 
-  const lblY = sbY + 48;
-  drawRunsLine(ctx, [{ text: 'TWR ', mono: true, weight: 700, color: C.green }, { text: formatHoursBR(s.aerodrome.twrHours), mono: true, weight: 400, color: C.text88 }], contentX, lblY, 22);
-  drawRunsLine(ctx, [{ text: 'GND ', mono: true, weight: 700, color: C.cyan }, { text: formatHoursBR(s.aerodrome.gndHours), mono: true, weight: 400, color: C.text88 }], contentX + contentW * 0.44, lblY, 22);
+  const lblY = sbY + 46;
+  drawRunsLine(ctx, [{ text: 'TWR ', mono: true, weight: 700, color: C.green }, { text: formatHoursBR(s.aerodrome.twrHours), mono: true, weight: 400, color: C.text88 }], contentX, lblY, 21);
+  drawRunsLine(ctx, [{ text: 'GND ', mono: true, weight: 700, color: C.cyan }, { text: formatHoursBR(s.aerodrome.gndHours), mono: true, weight: 400, color: C.text88 }], contentX + contentW * 0.44, lblY, 21);
   const delLabel = `DEL ${formatHoursBR(s.aerodrome.delHours)}`;
-  ctx.font = `700 22px ${FONT_MONO}`;
+  ctx.font = `700 21px ${FONT_MONO}`;
   const delLblW = ctx.measureText(delLabel).width;
-  drawRunsLine(ctx, [{ text: 'DEL ', mono: true, weight: 700, color: C.yellow }, { text: formatHoursBR(s.aerodrome.delHours), mono: true, weight: 400, color: C.text88 }], contentX + contentW - delLblW, lblY, 22);
+  drawRunsLine(ctx, [{ text: 'DEL ', mono: true, weight: 700, color: C.yellow }, { text: formatHoursBR(s.aerodrome.delHours), mono: true, weight: 400, color: C.text88 }], contentX + contentW - delLblW, lblY, 21);
 
-  drawHorizontalRule(ctx, contentX, y3 + 252, contentW);
+  drawHorizontalRule(ctx, contentX, y3 + 236, contentW);
 
   // Layer 4: Outside SE Tower
-  const y4 = y3 + 318;
+  const y4 = y3 + 302;
   drawNode(y4, C.white, false);
-  drawTrackedMono(ctx, 'FORA DO SUDESTE · TORRE #1', contentX, y4 + 6, 18, C.yellow, 1.8);
+  drawTrackedMono(ctx, 'FORA DO SUDESTE · TORRE #1', contentX, y4 + 6, 17, C.yellow, 1.8);
   drawRunsLine(
     ctx,
     [
@@ -1329,45 +1344,45 @@ function renderAirspaceLayersIG(ctx: CanvasRenderingContext2D, s: AirspaceLayers
       { text: ` · ${s.outsideSeTower.city}`, weight: 800, color: C.white },
     ],
     contentX,
-    y4 + 58,
-    38,
+    y4 + 54,
+    36,
   );
   ctx.textAlign = 'left';
-  ctx.font = `400 23px ${FONT_SANS}`;
+  ctx.font = `400 22px ${FONT_SANS}`;
   ctx.fillStyle = C.text74;
-  ctx.fillText(`${s.outsideSeTower.sessions} sessões · ${s.outsideSeTower.controllers} controladores`, contentX, y4 + 96);
+  ctx.fillText(`${s.outsideSeTower.sessions} sessões · ${s.outsideSeTower.controllers} controladores`, contentX, y4 + 90);
 
   ctx.textAlign = 'right';
-  ctx.font = `700 56px ${FONT_MONO}`;
+  ctx.font = `700 54px ${FONT_MONO}`;
   ctx.fillStyle = C.white;
-  ctx.fillText(formatHoursBR(s.outsideSeTower.hours), IG_PAD + IG_CW, y4 + 74);
+  ctx.fillText(formatHoursBR(s.outsideSeTower.hours), IG_PAD + IG_CW, y4 + 70);
 }
 
 function renderPrimeTimeIG(ctx: CanvasRenderingContext2D, s: PrimeTimeSlide): void {
-  drawTrackedMono(ctx, s.kicker, IG_PAD, 154, 22, C.yellow, 2.8);
-  ctx.font = `800 64px ${FONT_SANS}`;
+  drawTrackedMono(ctx, s.kicker, IG_PAD, IG_KICKER_Y, 21, C.yellow, 2.8);
+  ctx.font = `800 60px ${FONT_SANS}`;
   ctx.fillStyle = C.white;
   ctx.textAlign = 'left';
-  ctx.fillText(s.titleLine1, IG_PAD, 236);
+  ctx.fillText(s.titleLine1, IG_PAD, IG_TITLE1_Y);
   ctx.fillStyle = C.yellow;
-  ctx.fillText(s.titleAccent, IG_PAD, 304);
+  ctx.fillText(s.titleAccent, IG_PAD, IG_TITLE2_Y);
 
-  const subBot = drawSubtitle(ctx, s.subtitle, IG_PAD, 360, IG_CW, 29, 40);
+  const subBot = drawSubtitle(ctx, s.subtitle, IG_PAD, IG_SUB_Y, IG_CW, 27, 37);
 
-  const topY = subBot + 62;
-  drawTrackedMono(ctx, 'PICO DE COBERTURA ATC', IG_PAD, topY, 19, C.yellow, 2.0);
-  ctx.font = `800 100px ${FONT_SANS}`;
+  const topY = subBot + 50;
+  drawTrackedMono(ctx, 'PICO DE COBERTURA ATC', IG_PAD, topY, 18, C.yellow, 2.0);
+  ctx.font = `800 92px ${FONT_SANS}`;
   ctx.fillStyle = C.yellow;
-  ctx.fillText(formatPctBR(s.peakCoveragePct, 0), IG_PAD, topY + 98);
-  drawSubtitle(ctx, s.peakWindowText, IG_PAD, topY + 140, 420, 23, 32, C.text82);
+  ctx.fillText(formatPctBR(s.peakCoveragePct, 0), IG_PAD, topY + 90);
+  drawSubtitle(ctx, s.peakWindowText, IG_PAD, topY + 130, 420, 22, 30, C.text82);
 
-  drawVerticalDivider(ctx, IG_WIDTH / 2, topY - 12, 186);
+  drawVerticalDivider(ctx, IG_WIDTH / 2, topY - 10, 174);
 
   const c2X = IG_WIDTH / 2 + 38;
-  drawTrackedMono(ctx, 'COBERTURA MÉDIA NO ANO', c2X, topY, 19, C.cyan, 2.0);
-  ctx.font = `800 100px ${FONT_SANS}`;
+  drawTrackedMono(ctx, 'COBERTURA MÉDIA NO ANO', c2X, topY, 18, C.cyan, 2.0);
+  ctx.font = `800 92px ${FONT_SANS}`;
   ctx.fillStyle = C.white;
-  ctx.fillText(formatPctBR(s.avgCoveragePct, 1), c2X, topY + 98);
+  ctx.fillText(formatPctBR(s.avgCoveragePct, 1), c2X, topY + 90);
   drawRunsLine(
     ctx,
     [
@@ -1379,49 +1394,49 @@ function renderPrimeTimeIG(ctx: CanvasRenderingContext2D, s: PrimeTimeSlide): vo
       { text: 'Local', weight: 400, color: C.text82 },
     ],
     c2X,
-    topY + 140,
-    22,
+    topY + 130,
+    21,
   );
 
-  const ruleY = topY + 206;
+  const ruleY = topY + 188;
   drawHorizontalRule(ctx, IG_PAD, ruleY, IG_CW);
 
   // Heatmap
-  const hmLabelY = ruleY + 44;
-  drawTrackedMono(ctx, 'HORAS DE ATC POR SEMANA · FAIXA NOBRE (UTC / BRASÍLIA)', IG_PAD, hmLabelY, 18, C.text56, 1.8);
+  const hmLabelY = ruleY + 40;
+  drawTrackedMono(ctx, 'HORAS DE ATC POR SEMANA · FAIXA NOBRE (UTC / BRASÍLIA)', IG_PAD, hmLabelY, 17, C.text56, 1.8);
   ctx.textAlign = 'left';
-  ctx.font = `400 22px ${FONT_SANS}`;
+  ctx.font = `400 21px ${FONT_SANS}`;
   ctx.fillStyle = C.text64;
-  ctx.fillText('Média semanal de horas online em cada hora do dia', IG_PAD, hmLabelY + 34);
+  ctx.fillText('Média semanal de horas online em cada hora do dia', IG_PAD, hmLabelY + 32);
 
   const cols = s.hoursUtc.slice(0, 8);
   const brt = s.hoursBrt.slice(0, 8);
   const dayColW = 78;
   const gap = 10;
   const cellW = Math.floor((IG_CW - dayColW - gap * (cols.length - 1)) / cols.length);
-  const cellH = 78;
-  const headY = hmLabelY + 86;
+  const cellH = 74;
+  const headY = hmLabelY + 76;
 
   cols.forEach((z, ci) => {
     const cx = IG_PAD + dayColW + ci * (cellW + gap) + cellW / 2;
     ctx.textAlign = 'center';
-    ctx.font = `700 21px ${FONT_MONO}`;
+    ctx.font = `700 20px ${FONT_MONO}`;
     ctx.fillStyle = C.white;
     ctx.fillText(z, cx, headY);
-    ctx.font = `400 17px ${FONT_MONO}`;
+    ctx.font = `400 16px ${FONT_MONO}`;
     ctx.fillStyle = C.text48;
-    ctx.fillText(brt[ci] ?? '', cx, headY + 24);
+    ctx.fillText(brt[ci] ?? '', cx, headY + 22);
   });
 
-  const gridTop = headY + 46;
-  const rowStep = cellH + 14;
+  const gridTop = headY + 40;
+  const rowStep = cellH + 12;
   let maxVal = 0;
 
   s.days.slice(0, 7).forEach((row, ri) => {
     const ry = gridTop + ri * rowStep;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.font = `700 23px ${FONT_MONO}`;
+    ctx.font = `700 22px ${FONT_MONO}`;
     ctx.fillStyle = row.highlight ? C.yellow : C.text82;
     ctx.fillText(row.day, IG_PAD, ry + cellH / 2);
 
@@ -1430,11 +1445,11 @@ function renderPrimeTimeIG(ctx: CanvasRenderingContext2D, s: PrimeTimeSlide): vo
       const cx = IG_PAD + dayColW + ci * (cellW + gap);
       const st = heatColors(val);
       ctx.fillStyle = st.bg;
-      roundRect(ctx, cx, ry, cellW, cellH, 16);
+      roundRect(ctx, cx, ry, cellW, cellH, 15);
       ctx.fill();
 
       ctx.textAlign = 'center';
-      ctx.font = `${st.weight} 23px ${FONT_MONO}`;
+      ctx.font = `${st.weight} 22px ${FONT_MONO}`;
       ctx.fillStyle = st.fg;
       ctx.fillText(formatDecimalBR(val, 1), cx + cellW / 2, ry + cellH / 2 + 1);
     });
@@ -1464,44 +1479,44 @@ function renderPrimeTimeIG(ctx: CanvasRenderingContext2D, s: PrimeTimeSlide): vo
 }
 
 function renderTeamIG(ctx: CanvasRenderingContext2D, s: TeamSlide): void {
-  drawTrackedMono(ctx, s.kicker, IG_PAD, 154, 22, C.yellow, 2.8);
-  ctx.font = `800 64px ${FONT_SANS}`;
+  drawTrackedMono(ctx, s.kicker, IG_PAD, IG_KICKER_Y, 21, C.yellow, 2.8);
+  ctx.font = `800 60px ${FONT_SANS}`;
   ctx.fillStyle = C.white;
   ctx.textAlign = 'left';
-  ctx.fillText(s.titleLine1, IG_PAD, 236);
+  ctx.fillText(s.titleLine1, IG_PAD, IG_TITLE1_Y);
   ctx.fillStyle = C.yellow;
-  ctx.fillText(s.titleAccent, IG_PAD, 304);
+  ctx.fillText(s.titleAccent, IG_PAD, IG_TITLE2_Y);
 
-  const subBot = drawSubtitle(ctx, s.subtitle, IG_PAD, 360, IG_CW, 29, 40);
+  const subBot = drawSubtitle(ctx, s.subtitle, IG_PAD, IG_SUB_Y, IG_CW, 27, 37);
 
   // 45-dot matrix header
-  const mTop = subBot + 62;
+  const mTop = subBot + 48;
   const fromPilots = Math.min(s.newControllers, Math.max(0, s.fromPilotsCount));
   const directAtc = Math.max(0, s.newControllers - fromPilots);
   const fromPilotsPct = s.newControllers > 0 ? Math.round((fromPilots / s.newControllers) * 100) : 0;
 
-  drawTrackedMono(ctx, 'DE PILOTO A CONTROLADOR NO ANO', IG_PAD, mTop, 19, C.yellow, 2.0);
+  drawTrackedMono(ctx, 'DE PILOTO A CONTROLADOR NO ANO', IG_PAD, mTop, 18, C.yellow, 2.0);
   ctx.textAlign = 'left';
-  ctx.font = `800 46px ${FONT_SANS}`;
+  ctx.font = `800 44px ${FONT_SANS}`;
   ctx.fillStyle = C.white;
-  ctx.fillText(`${formatIntBR(s.newControllers)} novos controladores`, IG_PAD, mTop + 56);
+  ctx.fillText(`${formatIntBR(s.newControllers)} novos controladores`, IG_PAD, mTop + 52);
 
   ctx.textAlign = 'right';
-  ctx.font = `700 76px ${FONT_MONO}`;
+  ctx.font = `700 72px ${FONT_MONO}`;
   ctx.fillStyle = C.yellow;
-  ctx.fillText(`${fromPilotsPct}%`, IG_PAD + IG_CW, mTop + 34);
-  ctx.font = `400 22px ${FONT_SANS}`;
+  ctx.fillText(`${fromPilotsPct}%`, IG_PAD + IG_CW, mTop + 32);
+  ctx.font = `400 21px ${FONT_SANS}`;
   ctx.fillStyle = C.text82;
-  ctx.fillText('vieram da pilotagem', IG_PAD + IG_CW, mTop + 68);
+  ctx.fillText('vieram da pilotagem', IG_PAD + IG_CW, mTop + 64);
 
   // Dot matrix (9 cols)
   const totalDots = Math.min(63, Math.max(1, s.newControllers));
   const cols = 9;
   const rows = Math.ceil(totalDots / cols);
-  const dotR = rows <= 5 ? 26 : 20;
+  const dotR = rows <= 5 ? 23 : 18;
   const colStep = (IG_CW - dotR * 2) / (cols - 1);
-  const rowStep = rows <= 5 ? 70 : 54;
-  const dotStartY = mTop + 124;
+  const rowStep = rows <= 5 ? 60 : 48;
+  const dotStartY = mTop + 114;
 
   for (let i = 0; i < totalDots; i++) {
     const r = Math.floor(i / cols);
@@ -1530,7 +1545,7 @@ function renderTeamIG(ctx: CanvasRenderingContext2D, s: TeamSlide): void {
   }
 
   // Matrix legend
-  const legY = dotStartY + (rows - 1) * rowStep + dotR + 48;
+  const legY = dotStartY + (rows - 1) * rowStep + dotR + 40;
   ctx.fillStyle = C.yellow;
   ctx.beginPath();
   ctx.arc(IG_PAD + 8, legY - 7, 8, 0, Math.PI * 2);
@@ -1543,11 +1558,11 @@ function renderTeamIG(ctx: CanvasRenderingContext2D, s: TeamSlide): void {
     ],
     IG_PAD + 26,
     legY,
-    23,
+    22,
   );
 
   const rightLeg = `${formatIntBR(directAtc)} direto no ATC`;
-  ctx.font = `400 23px ${FONT_SANS}`;
+  ctx.font = `400 22px ${FONT_SANS}`;
   const rlW = ctx.measureText(rightLeg).width;
   ctx.fillStyle = 'rgba(53, 201, 247, 0.3)';
   ctx.strokeStyle = C.cyan;
@@ -1564,10 +1579,10 @@ function renderTeamIG(ctx: CanvasRenderingContext2D, s: TeamSlide): void {
     ],
     IG_PAD + IG_CW - rlW - 4,
     legY,
-    23,
+    22,
   );
 
-  const ruleY = legY + 42;
+  const ruleY = legY + 34;
   drawHorizontalRule(ctx, IG_PAD, ruleY, IG_CW);
 
   // Load distribution bars
@@ -1575,15 +1590,15 @@ function renderTeamIG(ctx: CanvasRenderingContext2D, s: TeamSlide): void {
     ctx,
     `DISTRIBUIÇÃO DA CARGA ENTRE OS ${formatIntBR(s.totalControllers)} CONTROLADORES`,
     IG_PAD,
-    ruleY + 48,
-    18,
+    ruleY + 42,
+    17,
     C.text56,
     1.8,
   );
 
   const bars = s.concentration.slice(0, 3);
-  const bStartY = ruleY + 114;
-  const bStep = 114;
+  const bStartY = ruleY + 98;
+  const bStep = 104;
   bars.forEach((b, idx) => {
     const y = bStartY + idx * bStep;
     const col = accentHex(b.color);
@@ -1595,28 +1610,28 @@ function renderTeamIG(ctx: CanvasRenderingContext2D, s: TeamSlide): void {
       ],
       IG_PAD,
       y,
-      26,
+      25,
     );
     ctx.textAlign = 'right';
-    ctx.font = `700 26px ${FONT_MONO}`;
+    ctx.font = `700 25px ${FONT_MONO}`;
     ctx.fillStyle = col;
     ctx.fillText(`${formatPctBR(b.pct, 0)} das horas`, IG_PAD + IG_CW, y);
-    drawProgressBar(ctx, IG_PAD, y + 16, IG_CW, 22, b.pct / 100, col);
+    drawProgressBar(ctx, IG_PAD, y + 15, IG_CW, 20, b.pct / 100, col);
   });
 
-  // Green left-bar CTA
-  const ctaY = 1584;
+  // Green left-bar CTA (strictly inside y <= 1650)
+  const ctaY = 1554;
   ctx.fillStyle = C.green;
-  ctx.fillRect(IG_PAD, ctaY, 4, 68);
-  drawSubtitle(ctx, s.ctaText, IG_PAD + 24, ctaY + 26, IG_CW - 24, 24, 34, C.text88);
+  ctx.fillRect(IG_PAD, ctaY, 4, 66);
+  drawSubtitle(ctx, s.ctaText, IG_PAD + 24, ctaY + 25, IG_CW - 24, 23, 32, C.text88);
 }
 
 function renderPeakRecordsIG(ctx: CanvasRenderingContext2D, s: PeakRecordsSlide): void {
-  drawTrackedMono(ctx, s.kicker, IG_PAD, 154, 22, C.yellow, 2.8);
-  ctx.font = `800 64px ${FONT_SANS}`;
+  drawTrackedMono(ctx, s.kicker, IG_PAD, IG_KICKER_Y, 21, C.yellow, 2.8);
+  ctx.font = `800 60px ${FONT_SANS}`;
   ctx.fillStyle = C.white;
   ctx.textAlign = 'left';
-  ctx.fillText(s.titleLine1, IG_PAD, 236);
+  ctx.fillText(s.titleLine1, IG_PAD, IG_TITLE1_Y);
   drawRunsLine(
     ctx,
     [
@@ -1624,70 +1639,70 @@ function renderPeakRecordsIG(ctx: CanvasRenderingContext2D, s: PeakRecordsSlide)
       { text: s.titleLine2After, color: C.white },
     ],
     IG_PAD,
-    304,
-    64,
+    IG_TITLE2_Y,
+    60,
   );
 
-  const subBot = drawSubtitle(ctx, s.subtitle, IG_PAD, 360, IG_CW, 29, 40);
+  const subBot = drawSubtitle(ctx, s.subtitle, IG_PAD, IG_SUB_Y, IG_CW, 27, 37);
 
   // Normal vs Peak gauges
-  const gY = subBot + 58;
+  const gY = subBot + 46;
   const colW = (IG_CW - 36) / 2;
   const maxMovDay = Math.max(s.normalMovPerDay, s.peakMovPerDay, 1);
   const maxAtcDay = Math.max(s.normalAtcPerDay, s.peakAtcPerDay, 1);
 
-  drawTrackedMono(ctx, 'MOVIMENTOS / DIA', IG_PAD, gY, 18, C.text56, 2.0);
-  drawGaugeRow(ctx, IG_PAD, gY + 34, colW, 'NORMAL', s.normalMovPerDay / maxMovDay, formatIntBR(s.normalMovPerDay), C.barMuted, C.text64, C.white);
-  drawGaugeRow(ctx, IG_PAD, gY + 72, colW, 'PICO', s.peakMovPerDay / maxMovDay, formatIntBR(s.peakMovPerDay), C.yellow, C.yellow, C.yellow);
+  drawTrackedMono(ctx, 'MOVIMENTOS / DIA', IG_PAD, gY, 17, C.text56, 2.0);
+  drawGaugeRow(ctx, IG_PAD, gY + 32, colW, 'NORMAL', s.normalMovPerDay / maxMovDay, formatIntBR(s.normalMovPerDay), C.barMuted, C.text64, C.white);
+  drawGaugeRow(ctx, IG_PAD, gY + 68, colW, 'PICO', s.peakMovPerDay / maxMovDay, formatIntBR(s.peakMovPerDay), C.yellow, C.yellow, C.yellow);
 
   const rColX = IG_PAD + colW + 36;
-  drawTrackedMono(ctx, 'HORAS DE ATC / DIA', rColX, gY, 18, C.text56, 2.0);
-  drawGaugeRow(ctx, rColX, gY + 34, colW, 'NORMAL', s.normalAtcPerDay / maxAtcDay, formatHoursBR(s.normalAtcPerDay), C.barMuted, C.text64, C.white);
-  drawGaugeRow(ctx, rColX, gY + 72, colW, 'PICO', s.peakAtcPerDay / maxAtcDay, formatHoursBR(s.peakAtcPerDay), C.cyan, C.cyan, C.cyan);
+  drawTrackedMono(ctx, 'HORAS DE ATC / DIA', rColX, gY, 17, C.text56, 2.0);
+  drawGaugeRow(ctx, rColX, gY + 32, colW, 'NORMAL', s.normalAtcPerDay / maxAtcDay, formatHoursBR(s.normalAtcPerDay), C.barMuted, C.text64, C.white);
+  drawGaugeRow(ctx, rColX, gY + 68, colW, 'PICO', s.peakAtcPerDay / maxAtcDay, formatHoursBR(s.peakAtcPerDay), C.cyan, C.cyan, C.cyan);
 
-  const r1Y = gY + 124;
+  const r1Y = gY + 112;
   drawHorizontalRule(ctx, IG_PAD, r1Y, IG_CW);
 
   // Dual Records
-  const recY = r1Y + 46;
-  drawTrackedMono(ctx, 'DIA MAIS MOVIMENTADO', IG_PAD, recY, 18, C.yellow, 2.0);
+  const recY = r1Y + 40;
+  drawTrackedMono(ctx, 'DIA MAIS MOVIMENTADO', IG_PAD, recY, 17, C.yellow, 2.0);
   ctx.textAlign = 'left';
-  ctx.font = `800 94px ${FONT_SANS}`;
+  ctx.font = `800 86px ${FONT_SANS}`;
   ctx.fillStyle = C.yellow;
-  ctx.fillText(formatIntBR(s.movRecord.value), IG_PAD, recY + 94);
-  ctx.font = `700 25px ${FONT_SANS}`;
+  ctx.fillText(formatIntBR(s.movRecord.value), IG_PAD, recY + 86);
+  ctx.font = `700 24px ${FONT_SANS}`;
   ctx.fillStyle = C.white;
-  ctx.fillText('movimentos em 1 dia', IG_PAD, recY + 132);
-  ctx.font = `400 20px ${FONT_MONO}`;
+  ctx.fillText('movimentos em 1 dia', IG_PAD, recY + 122);
+  ctx.font = `400 19px ${FONT_MONO}`;
   ctx.fillStyle = C.text74;
-  ctx.fillText(s.movRecord.dateLabel, IG_PAD, recY + 168);
-  ctx.fillText(s.movRecord.detail, IG_PAD, recY + 196);
+  ctx.fillText(s.movRecord.dateLabel, IG_PAD, recY + 154);
+  ctx.fillText(s.movRecord.detail, IG_PAD, recY + 180);
 
-  drawVerticalDivider(ctx, IG_WIDTH / 2, recY - 8, 212);
+  drawVerticalDivider(ctx, IG_WIDTH / 2, recY - 8, 196);
 
   const c2X = IG_WIDTH / 2 + 38;
-  drawTrackedMono(ctx, 'RECORDE DE ATC EM 1 DIA', c2X, recY, 18, C.green, 2.0);
+  drawTrackedMono(ctx, 'RECORDE DE ATC EM 1 DIA', c2X, recY, 17, C.green, 2.0);
   ctx.textAlign = 'left';
-  ctx.font = `800 94px ${FONT_SANS}`;
+  ctx.font = `800 86px ${FONT_SANS}`;
   ctx.fillStyle = C.green;
-  ctx.fillText(formatHoursBR(s.atcRecord.hours), c2X, recY + 94);
-  ctx.font = `700 25px ${FONT_SANS}`;
+  ctx.fillText(formatHoursBR(s.atcRecord.hours), c2X, recY + 86);
+  ctx.font = `700 24px ${FONT_SANS}`;
   ctx.fillStyle = C.white;
-  ctx.fillText('de serviço no mesmo dia', c2X, recY + 132);
-  ctx.font = `400 20px ${FONT_MONO}`;
+  ctx.fillText('de serviço no mesmo dia', c2X, recY + 122);
+  ctx.font = `400 19px ${FONT_MONO}`;
   ctx.fillStyle = C.text74;
-  ctx.fillText(s.atcRecord.dateLabel, c2X, recY + 168);
-  ctx.fillText(s.atcRecord.detail, c2X, recY + 196);
+  ctx.fillText(s.atcRecord.dateLabel, c2X, recY + 154);
+  ctx.fillText(s.atcRecord.detail, c2X, recY + 180);
 
-  const r2Y = recY + 236;
+  const r2Y = recY + 214;
   drawHorizontalRule(ctx, IG_PAD, r2Y, IG_CW);
 
   // Top 8 Event Airports
-  drawTrackedMono(ctx, `TOP 8 AEROPORTOS NOS ${s.peakDaysCount} DIAS DE PICO`, IG_PAD, r2Y + 46, 18, C.text56, 2.0);
+  drawTrackedMono(ctx, `TOP 8 AEROPORTOS NOS ${s.peakDaysCount} DIAS DE PICO`, IG_PAD, r2Y + 40, 17, C.text56, 2.0);
   const evList = s.eventAirports.slice(0, 8);
   const maxEv = Math.max(...evList.map((e) => e.movements), 1);
-  const eStartY = r2Y + 94;
-  const eEndY = 1650;
+  const eStartY = r2Y + 84;
+  const eEndY = 1626;
   const eStep = evList.length > 1 ? (eEndY - eStartY) / (evList.length - 1) : 64;
 
   evList.forEach((a, idx) => {
@@ -1695,18 +1710,18 @@ function renderPeakRecordsIG(ctx: CanvasRenderingContext2D, s: PeakRecordsSlide)
     const col = idx === 0 ? C.yellow : idx === 1 ? C.cyan : C.barMuted;
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
-    ctx.font = `700 27px ${FONT_MONO}`;
+    ctx.font = `700 26px ${FONT_MONO}`;
     ctx.fillStyle = idx === 0 ? C.yellow : C.white;
     ctx.fillText(a.icao, IG_PAD, cy);
 
-    ctx.font = `400 23px ${FONT_SANS}`;
+    ctx.font = `400 22px ${FONT_SANS}`;
     ctx.fillStyle = C.text82;
     ctx.fillText(a.city, IG_PAD + 112, cy);
 
-    drawProgressBar(ctx, IG_PAD + 338, cy - 9, 466, 18, a.movements / maxEv, col);
+    drawProgressBar(ctx, IG_PAD + 338, cy - 8.5, 466, 17, a.movements / maxEv, col);
 
     ctx.textAlign = 'right';
-    ctx.font = `700 26px ${FONT_MONO}`;
+    ctx.font = `700 25px ${FONT_MONO}`;
     ctx.fillStyle = idx === 0 ? C.yellow : C.white;
     ctx.fillText(formatIntBR(a.movements), IG_PAD + IG_CW, cy);
   });
@@ -1714,115 +1729,114 @@ function renderPeakRecordsIG(ctx: CanvasRenderingContext2D, s: PeakRecordsSlide)
 }
 
 function renderTrainingIG(ctx: CanvasRenderingContext2D, s: TrainingSlide): void {
-  drawTrackedMono(ctx, s.kicker, IG_PAD, 154, 22, C.yellow, 2.8);
+  drawTrackedMono(ctx, s.kicker, IG_PAD, IG_KICKER_Y, 21, C.yellow, 2.8);
 
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
-  ctx.font = `800 ${fitTextSize(ctx, s.titleLine1, 64, IG_CW, 800)}px ${FONT_SANS}`;
+  ctx.font = `800 ${fitTextSize(ctx, s.titleLine1, 60, IG_CW, 800)}px ${FONT_SANS}`;
   ctx.fillStyle = C.white;
-  ctx.fillText(s.titleLine1, IG_PAD, 236);
+  ctx.fillText(s.titleLine1, IG_PAD, IG_TITLE1_Y);
 
-  ctx.font = `800 ${fitTextSize(ctx, s.titleAccent, 64, IG_CW, 800)}px ${FONT_SANS}`;
+  ctx.font = `800 ${fitTextSize(ctx, s.titleAccent, 60, IG_CW, 800)}px ${FONT_SANS}`;
   ctx.fillStyle = C.yellow;
-  ctx.fillText(s.titleAccent, IG_PAD, 304);
+  ctx.fillText(s.titleAccent, IG_PAD, IG_TITLE2_Y);
 
-  const subBot = drawSubtitle(ctx, s.subtitle, IG_PAD, 360, IG_CW, 28, 40);
+  const subBot = drawSubtitle(ctx, s.subtitle, IG_PAD, IG_SUB_Y, IG_CW, 27, 37);
 
   // Section 1: 3 Headline KPIs (Treinamentos, Exames, Promoções)
-  const kpiTop = subBot + 62;
+  const kpiTop = subBot + 46;
   const colW = IG_CW / 3;
 
   // Col 1: Treinamentos
-  drawTrackedMono(ctx, 'TREINAMENTOS', IG_PAD, kpiTop, 18, C.cyan, 2.0);
+  drawTrackedMono(ctx, 'TREINAMENTOS', IG_PAD, kpiTop, 17, C.cyan, 2.0);
   ctx.textAlign = 'left';
-  ctx.font = `800 92px ${FONT_SANS}`;
+  ctx.font = `800 84px ${FONT_SANS}`;
   ctx.fillStyle = C.cyan;
-  ctx.fillText(formatIntBR(s.trainingsTotal), IG_PAD, kpiTop + 92);
-  ctx.font = `400 22px ${FONT_SANS}`;
+  ctx.fillText(formatIntBR(s.trainingsTotal), IG_PAD, kpiTop + 82);
+  ctx.font = `400 21px ${FONT_SANS}`;
   ctx.fillStyle = C.text74;
-  ctx.fillText(`${formatIntBR(s.studentsTrained)} alunos treinados`, IG_PAD, kpiTop + 130);
+  ctx.fillText(`${formatIntBR(s.studentsTrained)} alunos treinados`, IG_PAD, kpiTop + 118);
 
-  drawVerticalDivider(ctx, IG_PAD + colW - 14, kpiTop - 10, 148);
+  drawVerticalDivider(ctx, IG_PAD + colW - 14, kpiTop - 8, 136);
 
   // Col 2: Exames
   const c2X = IG_PAD + colW + 14;
-  drawTrackedMono(ctx, 'EXAMES PRÁTICOS', c2X, kpiTop, 18, C.green, 2.0);
-  ctx.font = `800 92px ${FONT_SANS}`;
+  drawTrackedMono(ctx, 'EXAMES PRÁTICOS', c2X, kpiTop, 17, C.green, 2.0);
+  ctx.font = `800 84px ${FONT_SANS}`;
   ctx.fillStyle = C.green;
-  ctx.fillText(formatIntBR(s.examsTotal), c2X, kpiTop + 92);
-  ctx.font = `400 22px ${FONT_SANS}`;
+  ctx.fillText(formatIntBR(s.examsTotal), c2X, kpiTop + 82);
+  ctx.font = `400 21px ${FONT_SANS}`;
   ctx.fillStyle = C.text74;
-  ctx.fillText(`${formatIntBR(s.examsApproved)} aprov. · ${formatIntBR(s.examsFailed)} reprov.`, c2X, kpiTop + 130);
+  ctx.fillText(`${formatIntBR(s.examsApproved)} aprov. · ${formatIntBR(s.examsFailed)} reprov.`, c2X, kpiTop + 118);
 
-  drawVerticalDivider(ctx, IG_PAD + colW * 2 - 6, kpiTop - 10, 148);
+  drawVerticalDivider(ctx, IG_PAD + colW * 2 - 6, kpiTop - 8, 136);
 
   // Col 3: Promoções
   const c3X = IG_PAD + colW * 2 + 22;
-  drawTrackedMono(ctx, 'PROMOÇÕES', c3X, kpiTop, 18, C.yellow, 2.0);
-  ctx.font = `800 92px ${FONT_SANS}`;
+  drawTrackedMono(ctx, 'PROMOÇÕES', c3X, kpiTop, 17, C.yellow, 2.0);
+  ctx.font = `800 84px ${FONT_SANS}`;
   ctx.fillStyle = C.yellow;
-  ctx.fillText(formatIntBR(s.promotionsTotal), c3X, kpiTop + 92);
-  ctx.font = `400 22px ${FONT_SANS}`;
-  ctx.fillStyle = C.text74;
-  ctx.fillText('S1 ao C1 no ano', c3X, kpiTop + 130);
-
-  const r1Y = kpiTop + 168;
-  drawHorizontalRule(ctx, IG_PAD, r1Y, IG_CW);
-
-  // Section 2: Two side-by-side donuts (Aprovação 94% & Sweatbox 64%)
-  const donutCy = r1Y + 132;
-  const onlinePct = Math.max(0, 100 - s.sweatboxPct);
-
-  drawDonut(ctx, IG_PAD + 76, donutCy, 64, 19, s.approvalRatePct, C.green, 'APROVADOS');
-  const d1InfoX = IG_PAD + 166;
-  drawTrackedMono(ctx, 'TAXA DE APROVAÇÃO', d1InfoX, donutCy - 44, 16, C.green, 1.8);
-  ctx.textAlign = 'left';
-  ctx.font = `700 29px ${FONT_SANS}`;
-  ctx.fillStyle = C.white;
-  ctx.fillText(`${formatIntBR(s.examsApproved)} aprovados`, d1InfoX, donutCy - 4);
+  ctx.fillText(formatIntBR(s.promotionsTotal), c3X, kpiTop + 82);
   ctx.font = `400 21px ${FONT_SANS}`;
   ctx.fillStyle = C.text74;
+  ctx.fillText('S1 ao C1 no ano', c3X, kpiTop + 118);
+
+  const r1Y = kpiTop + 150;
+  drawHorizontalRule(ctx, IG_PAD, r1Y, IG_CW);
+
+  // Section 2: Two side-by-side donuts (Aprovação & Sweatbox)
+  const donutCy = r1Y + 116;
+  const onlinePct = Math.max(0, 100 - s.sweatboxPct);
+
+  drawDonut(ctx, IG_PAD + 70, donutCy, 58, 17, s.approvalRatePct, C.green, 'APROVADOS');
+  const d1InfoX = IG_PAD + 154;
+  drawTrackedMono(ctx, 'TAXA DE APROVAÇÃO', d1InfoX, donutCy - 40, 15, C.green, 1.8);
+  ctx.textAlign = 'left';
+  ctx.font = `700 28px ${FONT_SANS}`;
+  ctx.fillStyle = C.white;
+  ctx.fillText(`${formatIntBR(s.examsApproved)} aprovados`, d1InfoX, donutCy - 2);
+  ctx.font = `400 20px ${FONT_SANS}`;
+  ctx.fillStyle = C.text74;
   ctx.fillText(`${formatIntBR(s.examsFailed)} reprovados no ano`, d1InfoX, donutCy + 30);
-  ctx.font = `700 18px ${FONT_MONO}`;
+  ctx.font = `700 17px ${FONT_MONO}`;
   ctx.fillStyle = C.green;
   ctx.fillText(
     `S2 ${s.examsByRating.S2} · S3 ${s.examsByRating.S3} · C1 ${s.examsByRating.C1}`,
     d1InfoX,
-    donutCy + 64,
+    donutCy + 60,
   );
 
-  drawVerticalDivider(ctx, IG_WIDTH / 2, r1Y + 34, 196);
+  drawVerticalDivider(ctx, IG_WIDTH / 2, r1Y + 28, 176);
 
-  const d2BaseX = IG_WIDTH / 2 + 28;
-  drawDonut(ctx, d2BaseX + 76, donutCy, 64, 19, s.sweatboxPct, C.cyan, 'SWEATBOX');
-  const d2InfoX = d2BaseX + 166;
-  drawTrackedMono(ctx, 'AMBIENTE SIMULADO', d2InfoX, donutCy - 44, 16, C.cyan, 1.8);
+  const d2BaseX = IG_WIDTH / 2 + 26;
+  drawDonut(ctx, d2BaseX + 70, donutCy, 58, 17, s.sweatboxPct, C.cyan, 'SWEATBOX');
+  const d2InfoX = d2BaseX + 154;
+  drawTrackedMono(ctx, 'AMBIENTE SIMULADO', d2InfoX, donutCy - 40, 15, C.cyan, 1.8);
   ctx.textAlign = 'left';
-  ctx.font = `700 29px ${FONT_SANS}`;
+  ctx.font = `700 28px ${FONT_SANS}`;
   ctx.fillStyle = C.white;
-  ctx.fillText(`${formatPctBR(s.sweatboxPct, 0)} Sweatbox`, d2InfoX, donutCy - 4);
-  ctx.font = `400 21px ${FONT_SANS}`;
+  ctx.fillText(`${formatPctBR(s.sweatboxPct, 0)} Sweatbox`, d2InfoX, donutCy - 2);
+  ctx.font = `400 20px ${FONT_SANS}`;
   ctx.fillStyle = C.text74;
   ctx.fillText(`${formatPctBR(onlinePct, 0)} na rede online`, d2InfoX, donutCy + 30);
-  ctx.font = `700 18px ${FONT_MONO}`;
+  ctx.font = `700 17px ${FONT_MONO}`;
   ctx.fillStyle = C.cyan;
-  ctx.fillText(`${formatIntBR(s.trainingsTotal)} sessões práticas`, d2InfoX, donutCy + 64);
+  ctx.fillText(`${formatIntBR(s.trainingsTotal)} sessões práticas`, d2InfoX, donutCy + 60);
 
-  const r2Y = r1Y + 264;
+  const r2Y = r1Y + 232;
   drawHorizontalRule(ctx, IG_PAD, r2Y, IG_CW);
 
   // Section 3: Grouped Rating Distribution (S1, S2, S3, C1)
-  const hdrY = r2Y + 46;
-  drawTrackedMono(ctx, 'EVOLUÇÃO POR RATING', IG_PAD, hdrY, 18, C.text56, 2.0);
+  const hdrY = r2Y + 40;
+  drawTrackedMono(ctx, 'EVOLUÇÃO POR RATING', IG_PAD, hdrY, 17, C.text56, 2.0);
 
-  // Right-aligned legend
   const legendItems: Array<{ label: string; color: string }> = [
     { label: 'Treinamentos', color: C.cyan },
     { label: 'Exames', color: C.green },
     { label: 'Promoções', color: C.yellow },
   ];
   let legCursor = IG_PAD + IG_CW;
-  ctx.font = `600 18px ${FONT_SANS}`;
+  ctx.font = `600 17px ${FONT_SANS}`;
   for (let i = legendItems.length - 1; i >= 0; i--) {
     const it = legendItems[i];
     const tw = ctx.measureText(it.label).width;
@@ -1831,9 +1845,9 @@ function renderTrainingIG(ctx: CanvasRenderingContext2D, s: TrainingSlide): void
     ctx.fillText(it.label, legCursor, hdrY);
     ctx.fillStyle = it.color;
     ctx.beginPath();
-    ctx.arc(legCursor - tw - 14, hdrY - 6, 6, 0, Math.PI * 2);
+    ctx.arc(legCursor - tw - 14, hdrY - 6, 5.5, 0, Math.PI * 2);
     ctx.fill();
-    legCursor -= tw + 46;
+    legCursor -= tw + 44;
   }
 
   const ratings: Array<{
@@ -1853,8 +1867,8 @@ function renderTrainingIG(ctx: CanvasRenderingContext2D, s: TrainingSlide): void
     ...ratings.flatMap((r) => [r.trainings, r.exams ?? 0, r.promotions]),
   );
 
-  const rowStartY = hdrY + 46;
-  const rowStep = 114;
+  const rowStartY = hdrY + 42;
+  const rowStep = 104;
   const barX = IG_PAD + 148;
   const valColW = 104;
   const barW = IG_CW - 148 - valColW;
@@ -1862,80 +1876,79 @@ function renderTrainingIG(ctx: CanvasRenderingContext2D, s: TrainingSlide): void
   ratings.forEach((r, idx) => {
     const y = rowStartY + idx * rowStep;
 
-    // Rating label + VATSIM scope
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
-    ctx.font = `700 42px ${FONT_MONO}`;
+    ctx.font = `700 40px ${FONT_MONO}`;
     ctx.fillStyle = C.white;
-    ctx.fillText(r.code, IG_PAD, y + 34);
-    ctx.font = `700 17px ${FONT_MONO}`;
+    ctx.fillText(r.code, IG_PAD, y + 32);
+    ctx.font = `700 16px ${FONT_MONO}`;
     ctx.fillStyle = C.text56;
-    ctx.fillText(r.scope, IG_PAD, y + 60);
+    ctx.fillText(r.scope, IG_PAD, y + 56);
 
     // Bar 1: Treinamentos (Cyan)
-    drawProgressBar(ctx, barX, y, barW, 14, r.trainings / maxRatingVal, C.cyan);
+    drawProgressBar(ctx, barX, y, barW, 13, r.trainings / maxRatingVal, C.cyan);
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
-    ctx.font = `700 22px ${FONT_MONO}`;
+    ctx.font = `700 21px ${FONT_MONO}`;
     ctx.fillStyle = C.cyan;
-    ctx.fillText(formatIntBR(r.trainings), IG_PAD + IG_CW, y + 7);
+    ctx.fillText(formatIntBR(r.trainings), IG_PAD + IG_CW, y + 6.5);
 
     // Bar 2: Exames (Green or teórico for S1)
     if (r.exams !== null) {
-      drawProgressBar(ctx, barX, y + 25, barW, 14, r.exams / maxRatingVal, C.green);
-      ctx.font = `700 22px ${FONT_MONO}`;
+      drawProgressBar(ctx, barX, y + 23, barW, 13, r.exams / maxRatingVal, C.green);
+      ctx.font = `700 21px ${FONT_MONO}`;
       ctx.fillStyle = C.green;
-      ctx.fillText(formatIntBR(r.exams), IG_PAD + IG_CW, y + 32);
+      ctx.fillText(formatIntBR(r.exams), IG_PAD + IG_CW, y + 29.5);
     } else {
-      drawProgressBar(ctx, barX, y + 25, barW, 14, 0, C.green);
-      ctx.font = `400 17px ${FONT_MONO}`;
+      drawProgressBar(ctx, barX, y + 23, barW, 13, 0, C.green);
+      ctx.font = `400 16px ${FONT_MONO}`;
       ctx.fillStyle = C.text48;
-      ctx.fillText('teórico', IG_PAD + IG_CW, y + 32);
+      ctx.fillText('teórico', IG_PAD + IG_CW, y + 29.5);
     }
 
     // Bar 3: Promoções (Yellow)
-    drawProgressBar(ctx, barX, y + 50, barW, 14, r.promotions / maxRatingVal, C.yellow);
-    ctx.font = `700 22px ${FONT_MONO}`;
+    drawProgressBar(ctx, barX, y + 46, barW, 13, r.promotions / maxRatingVal, C.yellow);
+    ctx.font = `700 21px ${FONT_MONO}`;
     ctx.fillStyle = C.yellow;
-    ctx.fillText(formatIntBR(r.promotions), IG_PAD + IG_CW, y + 57);
+    ctx.fillText(formatIntBR(r.promotions), IG_PAD + IG_CW, y + 52.5);
   });
 
   ctx.textBaseline = 'alphabetic';
 
   // Section 4: Equipe de Formação (Instrutores & Examinadores)
-  const r3Y = 1528;
+  const r3Y = 1496;
   drawHorizontalRule(ctx, IG_PAD, r3Y, IG_CW);
 
-  const teamY = r3Y + 44;
-  drawTrackedMono(ctx, 'INSTRUTORES ATIVOS', IG_PAD, teamY, 17, C.cyan, 2.0);
+  const teamY = r3Y + 40;
+  drawTrackedMono(ctx, 'INSTRUTORES ATIVOS', IG_PAD, teamY, 16, C.cyan, 2.0);
   const instrStr = formatIntBR(s.activeInstructors);
   ctx.textAlign = 'left';
-  ctx.font = `700 66px ${FONT_MONO}`;
+  ctx.font = `700 62px ${FONT_MONO}`;
   ctx.fillStyle = C.white;
-  ctx.fillText(instrStr, IG_PAD, teamY + 72);
+  ctx.fillText(instrStr, IG_PAD, teamY + 68);
   const instrW = ctx.measureText(instrStr).width;
-  ctx.font = `400 22px ${FONT_SANS}`;
+  ctx.font = `400 21px ${FONT_SANS}`;
   ctx.fillStyle = C.text82;
-  ctx.fillText('instrutores conduziram', IG_PAD + instrW + 22, teamY + 42);
+  ctx.fillText('instrutores conduziram', IG_PAD + instrW + 20, teamY + 40);
   ctx.fillStyle = C.cyan;
-  ctx.font = `700 22px ${FONT_SANS}`;
-  ctx.fillText(`${formatIntBR(s.trainingsTotal)} sessões de treino`, IG_PAD + instrW + 22, teamY + 72);
+  ctx.font = `700 21px ${FONT_SANS}`;
+  ctx.fillText(`${formatIntBR(s.trainingsTotal)} sessões de treino`, IG_PAD + instrW + 20, teamY + 68);
 
-  drawVerticalDivider(ctx, IG_WIDTH / 2, r3Y + 26, 118);
+  drawVerticalDivider(ctx, IG_WIDTH / 2, r3Y + 24, 112);
 
-  const exX = IG_WIDTH / 2 + 30;
-  drawTrackedMono(ctx, 'EXAMINADORES ATIVOS', exX, teamY, 17, C.green, 2.0);
+  const exX = IG_WIDTH / 2 + 28;
+  drawTrackedMono(ctx, 'EXAMINADORES ATIVOS', exX, teamY, 16, C.green, 2.0);
   const examStr = formatIntBR(s.activeExaminers);
-  ctx.font = `700 66px ${FONT_MONO}`;
+  ctx.font = `700 62px ${FONT_MONO}`;
   ctx.fillStyle = C.white;
-  ctx.fillText(examStr, exX, teamY + 72);
+  ctx.fillText(examStr, exX, teamY + 68);
   const examW = ctx.measureText(examStr).width;
-  ctx.font = `400 22px ${FONT_SANS}`;
+  ctx.font = `400 21px ${FONT_SANS}`;
   ctx.fillStyle = C.text82;
-  ctx.fillText('examinadores aplicaram', exX + examW + 22, teamY + 42);
+  ctx.fillText('examinadores aplicaram', exX + examW + 20, teamY + 40);
   ctx.fillStyle = C.green;
-  ctx.font = `700 22px ${FONT_SANS}`;
-  ctx.fillText(`${formatIntBR(s.examsTotal)} exames práticos`, exX + examW + 22, teamY + 72);
+  ctx.font = `700 21px ${FONT_SANS}`;
+  ctx.fillText(`${formatIntBR(s.examsTotal)} exames práticos`, exX + examW + 20, teamY + 68);
 }
 
 function drawGaugeRow(
