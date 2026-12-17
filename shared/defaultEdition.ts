@@ -35,7 +35,7 @@ export function createDefaultEdition(): StudioEdition {
           { number: 'DIA 4', title: 'Controle ATC & Recordes', description: 'Posições líderes, camadas, horários nobres e dias de pico' },
           { number: 'DIA 5', title: 'Equipe, Treinamento & Fim', description: 'Novos controladores, treinamento e agradecimento final' },
         ],
-        ctaLine: 'ACOMPANHE TODOS OS DIAS NOS STORIES DA VATBRZ',
+        ctaLine: '',
       },
       {
         id: 'panorama',

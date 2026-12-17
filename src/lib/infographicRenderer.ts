@@ -616,11 +616,12 @@ function renderCoverIG(ctx: CanvasRenderingContext2D, s: CoverSlide): void {
     drawTrackedMono(ctx, s.chaptersTitle, IG_PAD, chHeadY, 18, C.text56, 2.0);
   }
 
+  const hasCta = Boolean(s.ctaLine.trim());
   const chapters = s.chapters.slice(0, 5);
   const axisX = IG_PAD + 14;
   const textX = IG_PAD + 48;
-  const chStartY = hasChaptersTitle ? chHeadY + 52 : r2Y + 56;
-  const chEndY = 1476;
+  const chStartY = hasChaptersTitle ? chHeadY + 52 : r2Y + 62;
+  const chEndY = hasCta ? 1476 : 1564;
   const chStep = chapters.length > 1 ? (chEndY - chStartY) / (chapters.length - 1) : 112;
 
   if (chapters.length > 1) {
@@ -661,14 +662,16 @@ function renderCoverIG(ctx: CanvasRenderingContext2D, s: CoverSlide): void {
     ctx.fillText(ch.description, textX, y + 38);
   });
 
-  drawHorizontalRule(ctx, IG_PAD, 1568, IG_CW);
-  let ctaSize = 18;
-  while (ctaSize > 13) {
-    ctx.font = `700 ${ctaSize}px ${FONT_MONO}`;
-    if (ctx.measureText(s.ctaLine.toUpperCase()).width + s.ctaLine.length * 1.8 <= IG_CW) break;
-    ctaSize -= 1;
+  if (hasCta) {
+    drawHorizontalRule(ctx, IG_PAD, 1568, IG_CW);
+    let ctaSize = 18;
+    while (ctaSize > 13) {
+      ctx.font = `700 ${ctaSize}px ${FONT_MONO}`;
+      if (ctx.measureText(s.ctaLine.toUpperCase()).width + s.ctaLine.length * 1.8 <= IG_CW) break;
+      ctaSize -= 1;
+    }
+    drawTrackedMono(ctx, s.ctaLine, IG_PAD, 1622, ctaSize, C.cyan, 1.8);
   }
-  drawTrackedMono(ctx, s.ctaLine, IG_PAD, 1622, ctaSize, C.cyan, 1.8);
 }
 
 function renderClosingIG(ctx: CanvasRenderingContext2D, s: ClosingSlide): void {
@@ -2235,11 +2238,12 @@ function renderCoverDC(ctx: CanvasRenderingContext2D, s: CoverSlide): void {
     drawTrackedMono(ctx, s.chaptersTitle, DR_X, 74, 16, C.text56, 2.0);
   }
 
+  const hasCta = Boolean(s.ctaLine.trim());
   const chapters = s.chapters.slice(0, 5);
   const axisX = DR_X + 14;
   const textX = DR_X + 46;
-  const chStartY = hasChaptersTitle ? 148 : 108;
-  const chEndY = 696;
+  const chStartY = hasChaptersTitle ? 148 : 122;
+  const chEndY = hasCta ? 696 : 756;
   const chStep = chapters.length > 1 ? (chEndY - chStartY) / (chapters.length - 1) : 130;
 
   if (chapters.length > 1) {
@@ -2280,14 +2284,16 @@ function renderCoverDC(ctx: CanvasRenderingContext2D, s: CoverSlide): void {
     ctx.fillText(ch.description, textX, y + 37);
   });
 
-  drawHorizontalRule(ctx, DR_X, 780, DR_W);
-  let ctaSize = 15;
-  while (ctaSize > 11.5) {
-    ctx.font = `700 ${ctaSize}px ${FONT_MONO}`;
-    if (ctx.measureText(s.ctaLine.toUpperCase()).width + s.ctaLine.length * 1.6 <= DR_W) break;
-    ctaSize -= 0.5;
+  if (hasCta) {
+    drawHorizontalRule(ctx, DR_X, 780, DR_W);
+    let ctaSize = 15;
+    while (ctaSize > 11.5) {
+      ctx.font = `700 ${ctaSize}px ${FONT_MONO}`;
+      if (ctx.measureText(s.ctaLine.toUpperCase()).width + s.ctaLine.length * 1.6 <= DR_W) break;
+      ctaSize -= 0.5;
+    }
+    drawTrackedMono(ctx, s.ctaLine, DR_X, 824, ctaSize, C.cyan, 1.6);
   }
-  drawTrackedMono(ctx, s.ctaLine, DR_X, 824, ctaSize, C.cyan, 1.6);
 }
 
 function renderClosingDC(ctx: CanvasRenderingContext2D, s: ClosingSlide): void {
