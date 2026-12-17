@@ -29,8 +29,54 @@
           </FluxFormField>
         </div>
 
-        <!-- 01: PANORAMA -->
-        <template v-if="slide.kind === 'panorama'">
+        <!-- 01: COVER -->
+        <template v-if="slide.kind === 'cover'">
+          <div class="form-grid-2">
+            <FluxFormField label="Título principal (branco)">
+              <FluxFormInput :model-value="slide.titleLine1" @update:model-value="(v) => patch({ titleLine1: String(v ?? '') })" />
+            </FluxFormField>
+            <FluxFormField label="Ano em destaque (amarelo)">
+              <FluxFormInput :model-value="slide.heroYear" @update:model-value="(v) => patch({ heroYear: String(v ?? '') })" />
+            </FluxFormField>
+          </div>
+          <FluxFormField label="Texto de abertura">
+            <FluxFormTextArea :model-value="slide.subtitle" :rows="3" @update:model-value="(v) => patch({ subtitle: String(v ?? '') })" />
+          </FluxFormField>
+          <FluxDivider>Destaque da Cadência Diária</FluxDivider>
+          <div class="form-grid-2">
+            <FluxFormField label="Selo (amarelo)">
+              <FluxFormInput :model-value="slide.cadenceKicker" @update:model-value="(v) => patch({ cadenceKicker: String(v ?? '') })" />
+            </FluxFormField>
+            <FluxFormField label="Título da cadência">
+              <FluxFormInput :model-value="slide.cadenceTitle" @update:model-value="(v) => patch({ cadenceTitle: String(v ?? '') })" />
+            </FluxFormField>
+          </div>
+          <FluxFormField label="Descrição da cadência">
+            <FluxFormTextArea :model-value="slide.cadenceDetail" :rows="2" @update:model-value="(v) => patch({ cadenceDetail: String(v ?? '') })" />
+          </FluxFormField>
+          <FluxDivider>Capítulos da Série (até 5)</FluxDivider>
+          <FluxFormField label="Cabeçalho da trilha">
+            <FluxFormInput :model-value="slide.chaptersTitle" @update:model-value="(v) => patch({ chaptersTitle: String(v ?? '') })" />
+          </FluxFormField>
+          <div class="bars-editor-list">
+            <div v-for="(ch, idx) in slide.chapters" :key="idx" class="chapter-editor-row">
+              <div class="row-grid-corridor">
+                <input class="mini-input" :value="ch.title" placeholder="Título do capítulo" @input="updateList('chapters', idx, { title: strVal($event) })" />
+                <input class="mini-input mono" maxlength="3" :value="ch.number" placeholder="01" @input="updateList('chapters', idx, { number: strVal($event) })" />
+              </div>
+              <input class="mini-input" :value="ch.description" placeholder="Resumo curto" @input="updateList('chapters', idx, { description: strVal($event) })" />
+            </div>
+          </div>
+          <FluxFormField label="Chamada inferior (ciano)">
+            <FluxFormInput :model-value="slide.ctaLine" @update:model-value="(v) => patch({ ctaLine: String(v ?? '') })" />
+          </FluxFormField>
+          <FluxFormField label="Rodapé personalizado">
+            <FluxFormInput :model-value="slide.footerOverride ?? ''" @update:model-value="(v) => patch({ footerOverride: String(v ?? '') })" />
+          </FluxFormField>
+        </template>
+
+        <!-- 02: PANORAMA -->
+        <template v-else-if="slide.kind === 'panorama'">
           <div class="form-grid-2">
             <FluxFormField label="Título linha 1 (branco)">
               <FluxFormInput :model-value="slide.titleLine1" @update:model-value="(v) => patch({ titleLine1: String(v ?? '') })" />
@@ -608,6 +654,70 @@
               <input class="mini-input mono" type="number" min="0" :value="slide.promotionsByRating.C1" @input="patchNested('promotionsByRating', { C1: numVal($event) })" />
             </div>
           </div>
+        </template>
+
+        <!-- 13: CLOSING -->
+        <template v-else-if="slide.kind === 'closing'">
+          <div class="form-grid-2">
+            <FluxFormField label="Título linha 1 (branco)">
+              <FluxFormInput :model-value="slide.titleLine1" @update:model-value="(v) => patch({ titleLine1: String(v ?? '') })" />
+            </FluxFormField>
+            <FluxFormField label="Linha 2 (amarelo)">
+              <FluxFormInput :model-value="slide.titleAccent" @update:model-value="(v) => patch({ titleAccent: String(v ?? '') })" />
+            </FluxFormField>
+          </div>
+          <FluxFormField label="Subtítulo">
+            <FluxFormTextArea :model-value="slide.subtitle" :rows="2" @update:model-value="(v) => patch({ subtitle: String(v ?? '') })" />
+          </FluxFormField>
+          <FluxDivider>Agradecimento à Comunidade</FluxDivider>
+          <div class="form-grid-2">
+            <FluxFormField label="Etiqueta (amarelo)">
+              <FluxFormInput :model-value="slide.communityKicker" @update:model-value="(v) => patch({ communityKicker: String(v ?? '') })" />
+            </FluxFormField>
+            <FluxFormField label="Título">
+              <FluxFormInput :model-value="slide.communityTitle" @update:model-value="(v) => patch({ communityTitle: String(v ?? '') })" />
+            </FluxFormField>
+          </div>
+          <FluxFormField label="Mensagem para a comunidade">
+            <FluxFormTextArea :model-value="slide.communityBody" :rows="3" @update:model-value="(v) => patch({ communityBody: String(v ?? '') })" />
+          </FluxFormField>
+          <FluxDivider>Agradecimento à Equipe da Staff</FluxDivider>
+          <div class="form-grid-2">
+            <FluxFormField label="Etiqueta (verde)">
+              <FluxFormInput :model-value="slide.staffKicker" @update:model-value="(v) => patch({ staffKicker: String(v ?? '') })" />
+            </FluxFormField>
+            <FluxFormField label="Título">
+              <FluxFormInput :model-value="slide.staffTitle" @update:model-value="(v) => patch({ staffTitle: String(v ?? '') })" />
+            </FluxFormField>
+          </div>
+          <FluxFormField label="Mensagem para a Staff">
+            <FluxFormTextArea :model-value="slide.staffBody" :rows="3" @update:model-value="(v) => patch({ staffBody: String(v ?? '') })" />
+          </FluxFormField>
+          <FluxFormField label="Departamentos destacados">
+            <FluxFormInput :model-value="slide.departmentsLine" @update:model-value="(v) => patch({ departmentsLine: String(v ?? '') })" />
+          </FluxFormField>
+          <FluxDivider>3 Números de Gratidão</FluxDivider>
+          <div class="bars-editor-list">
+            <div v-for="(st, idx) in slide.stats" :key="idx" class="row-grid-corridor">
+              <input class="mini-input" :value="st.label" placeholder="Legenda" @input="updateList('stats', idx, { label: strVal($event) })" />
+              <input class="mini-input mono" :value="st.value" placeholder="Valor" @input="updateList('stats', idx, { value: strVal($event) })" />
+            </div>
+          </div>
+          <FluxDivider>Assinatura Final</FluxDivider>
+          <FluxFormField label="Etiqueta final (ciano)">
+            <FluxFormInput :model-value="slide.signoffKicker" @update:model-value="(v) => patch({ signoffKicker: String(v ?? '') })" />
+          </FluxFormField>
+          <div class="form-grid-2">
+            <FluxFormField label="Frase final (branco)">
+              <FluxFormInput :model-value="slide.signoffBefore" @update:model-value="(v) => patch({ signoffBefore: String(v ?? '') })" />
+            </FluxFormField>
+            <FluxFormField label="Destaque final (amarelo)">
+              <FluxFormInput :model-value="slide.signoffAccent" @update:model-value="(v) => patch({ signoffAccent: String(v ?? '') })" />
+            </FluxFormField>
+          </div>
+          <FluxFormField label="Rodapé personalizado">
+            <FluxFormInput :model-value="slide.footerOverride ?? ''" @update:model-value="(v) => patch({ footerOverride: String(v ?? '') })" />
+          </FluxFormField>
         </template>
       </div>
     </FluxPaneBody>

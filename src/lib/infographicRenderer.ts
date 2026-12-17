@@ -11,6 +11,8 @@ import type {
   ArtFormat,
   AtcPositionType,
   AtcRankingSlide,
+  ClosingSlide,
+  CoverSlide,
   EditionMeta,
   FlightNetworkSlide,
   InfographicSlide,
@@ -562,6 +564,195 @@ const IG_KICKER_Y = 278;
 const IG_TITLE1_Y = 350;
 const IG_TITLE2_Y = 414;
 const IG_SUB_Y = 466;
+
+function renderCoverIG(ctx: CanvasRenderingContext2D, s: CoverSlide): void {
+  drawTrackedMono(ctx, s.kicker, IG_PAD, IG_KICKER_Y, 21, C.yellow, 2.8);
+
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  const t1Size = fitTextSize(ctx, s.titleLine1, 74, IG_CW, 800);
+  ctx.font = `800 ${t1Size}px ${FONT_SANS}`;
+  ctx.fillStyle = C.white;
+  ctx.fillText(s.titleLine1, IG_PAD, 366);
+
+  const yrSize = fitTextSize(ctx, s.heroYear, 162, IG_CW, 800);
+  ctx.save();
+  ctx.font = `800 ${yrSize}px ${FONT_SANS}`;
+  ctx.fillStyle = C.yellow;
+  ctx.shadowColor = 'rgba(254, 223, 0, 0.24)';
+  ctx.shadowBlur = 28;
+  ctx.fillText(s.heroYear, IG_PAD, 514);
+  ctx.restore();
+
+  const subBot = drawSubtitle(ctx, s.subtitle, IG_PAD, 574, IG_CW, 28, 39, C.text88);
+
+  const r1Y = subBot + 36;
+  drawHorizontalRule(ctx, IG_PAD, r1Y, IG_CW);
+
+  // Daily cadence editorial callout (clean left yellow bar, no box)
+  const cY = r1Y + 42;
+  drawTrackedMono(ctx, s.cadenceKicker, IG_PAD + 24, cY + 4, 18, C.yellow, 2.2);
+  ctx.textAlign = 'left';
+  ctx.font = `800 ${fitTextSize(ctx, s.cadenceTitle, 32, IG_CW - 24, 800)}px ${FONT_SANS}`;
+  ctx.fillStyle = C.white;
+  ctx.fillText(s.cadenceTitle, IG_PAD + 24, cY + 46);
+  const cBot = drawSubtitle(ctx, s.cadenceDetail, IG_PAD + 24, cY + 82, IG_CW - 24, 23, 32, C.text74);
+  ctx.fillStyle = C.yellow;
+  ctx.fillRect(IG_PAD, cY - 14, 5, Math.max(96, cBot - cY + 22));
+
+  const r2Y = cBot + 34;
+  drawHorizontalRule(ctx, IG_PAD, r2Y, IG_CW);
+
+  // Chapter roadmap timeline
+  const chHeadY = r2Y + 42;
+  drawTrackedMono(ctx, s.chaptersTitle, IG_PAD, chHeadY, 18, C.text56, 2.0);
+
+  const chapters = s.chapters.slice(0, 5);
+  const axisX = IG_PAD + 14;
+  const textX = IG_PAD + 48;
+  const chStartY = chHeadY + 52;
+  const chEndY = 1476;
+  const chStep = chapters.length > 1 ? (chEndY - chStartY) / (chapters.length - 1) : 112;
+
+  if (chapters.length > 1) {
+    const axisGrad = ctx.createLinearGradient(axisX, chStartY, axisX, chEndY);
+    axisGrad.addColorStop(0, C.yellow);
+    axisGrad.addColorStop(0.5, C.cyan);
+    axisGrad.addColorStop(1, C.green);
+    ctx.fillStyle = axisGrad;
+    ctx.fillRect(axisX - 1.5, chStartY, 3, chEndY - chStartY);
+  }
+
+  const nodeColors = [C.yellow, C.cyan, C.white, C.green, C.yellow];
+  chapters.forEach((ch, idx) => {
+    const y = chStartY + idx * chStep;
+    const col = nodeColors[idx % nodeColors.length];
+    ctx.save();
+    ctx.shadowColor = col;
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.arc(axisX, y, 8.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    drawRunsLine(
+      ctx,
+      [
+        { text: `${ch.number}  `, mono: true, weight: 700, color: col },
+        { text: ch.title, weight: 800, color: C.white },
+      ],
+      textX,
+      y + 7,
+      27,
+    );
+    ctx.textAlign = 'left';
+    ctx.font = `400 21px ${FONT_SANS}`;
+    ctx.fillStyle = C.text74;
+    ctx.fillText(ch.description, textX, y + 38);
+  });
+
+  drawHorizontalRule(ctx, IG_PAD, 1568, IG_CW);
+  let ctaSize = 18;
+  while (ctaSize > 13) {
+    ctx.font = `700 ${ctaSize}px ${FONT_MONO}`;
+    if (ctx.measureText(s.ctaLine.toUpperCase()).width + s.ctaLine.length * 1.8 <= IG_CW) break;
+    ctaSize -= 1;
+  }
+  drawTrackedMono(ctx, s.ctaLine, IG_PAD, 1622, ctaSize, C.cyan, 1.8);
+}
+
+function renderClosingIG(ctx: CanvasRenderingContext2D, s: ClosingSlide): void {
+  drawTrackedMono(ctx, s.kicker, IG_PAD, IG_KICKER_Y, 21, C.yellow, 2.8);
+
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.font = `800 ${fitTextSize(ctx, s.titleLine1, 64, IG_CW, 800)}px ${FONT_SANS}`;
+  ctx.fillStyle = C.white;
+  ctx.fillText(s.titleLine1, IG_PAD, 354);
+
+  ctx.font = `800 ${fitTextSize(ctx, s.titleAccent, 64, IG_CW, 800)}px ${FONT_SANS}`;
+  ctx.fillStyle = C.yellow;
+  ctx.fillText(s.titleAccent, IG_PAD, 422);
+
+  const subBot = drawSubtitle(ctx, s.subtitle, IG_PAD, 480, IG_CW, 28, 39, C.text88);
+
+  const r1Y = subBot + 52;
+  drawHorizontalRule(ctx, IG_PAD, r1Y, IG_CW);
+
+  // Pillar 1: Community
+  const p1Y = r1Y + 58;
+  drawTrackedMono(ctx, s.communityKicker, IG_PAD + 28, p1Y, 18, C.yellow, 2.2);
+  ctx.textAlign = 'left';
+  ctx.font = `800 ${fitTextSize(ctx, s.communityTitle, 38, IG_CW - 28, 800)}px ${FONT_SANS}`;
+  ctx.fillStyle = C.white;
+  ctx.fillText(s.communityTitle, IG_PAD + 28, p1Y + 50);
+  const p1Bot = drawSubtitle(ctx, s.communityBody, IG_PAD + 28, p1Y + 96, IG_CW - 28, 25, 36, C.text82);
+  ctx.fillStyle = C.yellow;
+  ctx.fillRect(IG_PAD, p1Y - 16, 5, Math.max(120, p1Bot - p1Y + 26));
+
+  const r2Y = p1Bot + 54;
+  drawHorizontalRule(ctx, IG_PAD, r2Y, IG_CW);
+
+  // Pillar 2: Staff Team
+  const p2Y = r2Y + 58;
+  drawTrackedMono(ctx, s.staffKicker, IG_PAD + 28, p2Y, 18, C.green, 2.2);
+  ctx.textAlign = 'left';
+  ctx.font = `800 ${fitTextSize(ctx, s.staffTitle, 38, IG_CW - 28, 800)}px ${FONT_SANS}`;
+  ctx.fillStyle = C.white;
+  ctx.fillText(s.staffTitle, IG_PAD + 28, p2Y + 50);
+  const p2Bot = drawSubtitle(ctx, s.staffBody, IG_PAD + 28, p2Y + 96, IG_CW - 28, 25, 36, C.text82);
+
+  const deptY = p2Bot + 48;
+  let deptSize = 15.5;
+  while (deptSize > 11) {
+    ctx.font = `700 ${deptSize}px ${FONT_MONO}`;
+    if (ctx.measureText(s.departmentsLine.toUpperCase()).width + s.departmentsLine.length * 1.4 <= IG_CW - 28) break;
+    deptSize -= 0.5;
+  }
+  drawTrackedMono(ctx, s.departmentsLine, IG_PAD + 28, deptY, deptSize, C.green, 1.4);
+  ctx.fillStyle = C.green;
+  ctx.fillRect(IG_PAD, p2Y - 16, 5, Math.max(140, deptY - p2Y + 26));
+
+  // Gratitude stats strip
+  const r3Y = Math.min(1306, Math.max(deptY + 56, 1236));
+  drawHorizontalRule(ctx, IG_PAD, r3Y, IG_CW);
+
+  const sY = r3Y + 52;
+  const stats = s.stats.slice(0, 3);
+  const colW = IG_CW / Math.max(1, stats.length);
+  stats.forEach((st, idx) => {
+    const x = IG_PAD + idx * colW + (idx > 0 ? 18 : 0);
+    if (idx > 0) {
+      drawVerticalDivider(ctx, IG_PAD + idx * colW - 8, sY - 14, 114);
+    }
+    ctx.textAlign = 'left';
+    ctx.font = `800 62px ${FONT_SANS}`;
+    ctx.fillStyle = accentHex(st.color);
+    ctx.fillText(st.value, x, sY + 56);
+    ctx.font = `400 22px ${FONT_SANS}`;
+    ctx.fillStyle = C.text74;
+    ctx.fillText(st.label, x, sY + 94);
+  });
+
+  // Final sign-off strictly inside safe zone (y <= 1650)
+  const r4Y = 1484;
+  drawHorizontalRule(ctx, IG_PAD, r4Y, IG_CW);
+
+  drawTrackedMono(ctx, s.signoffKicker, IG_PAD, 1536, 18, C.cyan, 2.2);
+  const fullSignoff = `${s.signoffBefore}${s.signoffAccent}`;
+  const signSize = fitTextSize(ctx, fullSignoff, 46, IG_CW, 800);
+  drawRunsLine(
+    ctx,
+    [
+      { text: s.signoffBefore, color: C.white },
+      { text: s.signoffAccent, color: C.yellow },
+    ],
+    IG_PAD,
+    1604,
+    signSize,
+  );
+}
 
 function renderPanoramaIG(ctx: CanvasRenderingContext2D, s: PanoramaSlide): void {
   drawTrackedMono(ctx, s.kicker, IG_PAD, IG_KICKER_Y, 21, C.yellow, 2.8);
@@ -1991,6 +2182,184 @@ const DL_W = 556;
 const DR_X = 696;
 const DR_W = 838;
 
+function renderCoverDC(ctx: CanvasRenderingContext2D, s: CoverSlide): void {
+  drawTrackedMono(ctx, s.kicker, DL_X, 74, 17, C.yellow, 2.4);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.font = `800 ${fitTextSize(ctx, s.titleLine1, 56, DL_W, 800)}px ${FONT_SANS}`;
+  ctx.fillStyle = C.white;
+  ctx.fillText(s.titleLine1, DL_X, 144);
+
+  ctx.save();
+  ctx.font = `800 ${fitTextSize(ctx, s.heroYear, 128, DL_W, 800)}px ${FONT_SANS}`;
+  ctx.fillStyle = C.yellow;
+  ctx.shadowColor = 'rgba(254, 223, 0, 0.24)';
+  ctx.shadowBlur = 24;
+  ctx.fillText(s.heroYear, DL_X, 266);
+  ctx.restore();
+
+  const subBot = drawSubtitle(ctx, s.subtitle, DL_X, 316, DL_W, 21, 31, C.text88);
+
+  const r1Y = subBot + 34;
+  drawHorizontalRule(ctx, DL_X, r1Y, DL_W);
+
+  // Daily cadence callout
+  const cY = r1Y + 40;
+  drawTrackedMono(ctx, s.cadenceKicker, DL_X + 20, cY + 4, 15, C.yellow, 2.0);
+  ctx.textAlign = 'left';
+  ctx.font = `800 ${fitTextSize(ctx, s.cadenceTitle, 24, DL_W - 20, 800)}px ${FONT_SANS}`;
+  ctx.fillStyle = C.white;
+  ctx.fillText(s.cadenceTitle, DL_X + 20, cY + 38);
+  const cBot = drawSubtitle(ctx, s.cadenceDetail, DL_X + 20, cY + 68, DL_W - 20, 18, 26, C.text74);
+  ctx.fillStyle = C.yellow;
+  ctx.fillRect(DL_X, cY - 12, 4, Math.max(82, cBot - cY + 18));
+
+  // Right stage: 5-chapter roadmap timeline
+  drawTrackedMono(ctx, s.chaptersTitle, DR_X, 74, 16, C.text56, 2.0);
+
+  const chapters = s.chapters.slice(0, 5);
+  const axisX = DR_X + 14;
+  const textX = DR_X + 46;
+  const chStartY = 148;
+  const chEndY = 696;
+  const chStep = chapters.length > 1 ? (chEndY - chStartY) / (chapters.length - 1) : 130;
+
+  if (chapters.length > 1) {
+    const axisGrad = ctx.createLinearGradient(axisX, chStartY, axisX, chEndY);
+    axisGrad.addColorStop(0, C.yellow);
+    axisGrad.addColorStop(0.5, C.cyan);
+    axisGrad.addColorStop(1, C.green);
+    ctx.fillStyle = axisGrad;
+    ctx.fillRect(axisX - 1.5, chStartY, 3, chEndY - chStartY);
+  }
+
+  const nodeColors = [C.yellow, C.cyan, C.white, C.green, C.yellow];
+  chapters.forEach((ch, idx) => {
+    const y = chStartY + idx * chStep;
+    const col = nodeColors[idx % nodeColors.length];
+    ctx.save();
+    ctx.shadowColor = col;
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.arc(axisX, y, 8.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    drawRunsLine(
+      ctx,
+      [
+        { text: `${ch.number}  `, mono: true, weight: 700, color: col },
+        { text: ch.title, weight: 800, color: C.white },
+      ],
+      textX,
+      y + 7,
+      27,
+    );
+    ctx.textAlign = 'left';
+    ctx.font = `400 20px ${FONT_SANS}`;
+    ctx.fillStyle = C.text74;
+    ctx.fillText(ch.description, textX, y + 37);
+  });
+
+  drawHorizontalRule(ctx, DR_X, 780, DR_W);
+  let ctaSize = 15;
+  while (ctaSize > 11.5) {
+    ctx.font = `700 ${ctaSize}px ${FONT_MONO}`;
+    if (ctx.measureText(s.ctaLine.toUpperCase()).width + s.ctaLine.length * 1.6 <= DR_W) break;
+    ctaSize -= 0.5;
+  }
+  drawTrackedMono(ctx, s.ctaLine, DR_X, 824, ctaSize, C.cyan, 1.6);
+}
+
+function renderClosingDC(ctx: CanvasRenderingContext2D, s: ClosingSlide): void {
+  // Left Editorial Column
+  drawTrackedMono(ctx, s.kicker, DL_X, 74, 17, C.yellow, 2.4);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.font = `800 ${fitTextSize(ctx, s.titleLine1, 50, DL_W, 800)}px ${FONT_SANS}`;
+  ctx.fillStyle = C.white;
+  ctx.fillText(s.titleLine1, DL_X, 138);
+  ctx.font = `800 ${fitTextSize(ctx, s.titleAccent, 50, DL_W, 800)}px ${FONT_SANS}`;
+  ctx.fillStyle = C.yellow;
+  ctx.fillText(s.titleAccent, DL_X, 194);
+
+  const subBot = drawSubtitle(ctx, s.subtitle, DL_X, 240, DL_W, 20, 30, C.text88);
+
+  const r1Y = subBot + 34;
+  drawHorizontalRule(ctx, DL_X, r1Y, DL_W);
+
+  // 3 Gratitude Stats
+  const stY = r1Y + 42;
+  const stats = s.stats.slice(0, 3);
+  const colW = DL_W / Math.max(1, stats.length);
+  stats.forEach((st, idx) => {
+    const x = DL_X + idx * colW + (idx > 0 ? 12 : 0);
+    if (idx > 0) {
+      drawVerticalDivider(ctx, DL_X + idx * colW - 6, stY - 12, 88);
+    }
+    ctx.textAlign = 'left';
+    ctx.font = `800 44px ${FONT_SANS}`;
+    ctx.fillStyle = accentHex(st.color);
+    ctx.fillText(st.value, x, stY + 40);
+    ctx.font = `400 16px ${FONT_SANS}`;
+    ctx.fillStyle = C.text74;
+    ctx.fillText(st.label, x, stY + 68);
+  });
+
+  const r2Y = stY + 98;
+  drawHorizontalRule(ctx, DL_X, r2Y, DL_W);
+
+  // Sign-off
+  const sgY = r2Y + 42;
+  drawTrackedMono(ctx, s.signoffKicker, DL_X, sgY, 15, C.cyan, 2.0);
+  const fullSignoff = `${s.signoffBefore}${s.signoffAccent}`;
+  const signSize = fitTextSize(ctx, fullSignoff, 32, DL_W, 800);
+  drawRunsLine(
+    ctx,
+    [
+      { text: s.signoffBefore, color: C.white },
+      { text: s.signoffAccent, color: C.yellow },
+    ],
+    DL_X,
+    sgY + 46,
+    signSize,
+  );
+
+  // Right Editorial Stage: Community + Staff appreciation pillars
+  const p1Y = 152;
+  drawTrackedMono(ctx, s.communityKicker, DR_X + 28, p1Y, 17, C.yellow, 2.2);
+  ctx.textAlign = 'left';
+  ctx.font = `800 ${fitTextSize(ctx, s.communityTitle, 40, DR_W - 28, 800)}px ${FONT_SANS}`;
+  ctx.fillStyle = C.white;
+  ctx.fillText(s.communityTitle, DR_X + 28, p1Y + 54);
+  const p1Bot = drawSubtitle(ctx, s.communityBody, DR_X + 28, p1Y + 104, DR_W - 28, 25, 37, C.text82);
+  ctx.fillStyle = C.yellow;
+  ctx.fillRect(DR_X, p1Y - 16, 5, Math.max(150, p1Bot - p1Y + 28));
+
+  const midRuleY = Math.max(p1Bot + 62, 426);
+  drawHorizontalRule(ctx, DR_X, midRuleY, DR_W);
+
+  const p2Y = midRuleY + 62;
+  drawTrackedMono(ctx, s.staffKicker, DR_X + 28, p2Y, 17, C.green, 2.2);
+  ctx.textAlign = 'left';
+  ctx.font = `800 ${fitTextSize(ctx, s.staffTitle, 40, DR_W - 28, 800)}px ${FONT_SANS}`;
+  ctx.fillStyle = C.white;
+  ctx.fillText(s.staffTitle, DR_X + 28, p2Y + 54);
+  const p2Bot = drawSubtitle(ctx, s.staffBody, DR_X + 28, p2Y + 104, DR_W - 28, 25, 37, C.text82);
+
+  const deptY = Math.min(820, p2Bot + 52);
+  let deptSize = 15;
+  while (deptSize > 11) {
+    ctx.font = `700 ${deptSize}px ${FONT_MONO}`;
+    if (ctx.measureText(s.departmentsLine.toUpperCase()).width + s.departmentsLine.length * 1.3 <= DR_W - 28) break;
+    deptSize -= 0.5;
+  }
+  drawTrackedMono(ctx, s.departmentsLine, DR_X + 28, deptY, deptSize, C.green, 1.3);
+  ctx.fillStyle = C.green;
+  ctx.fillRect(DR_X, p2Y - 16, 5, Math.max(180, deptY - p2Y + 28));
+}
+
 function renderPanoramaDC(ctx: CanvasRenderingContext2D, s: PanoramaSlide): void {
   drawTrackedMono(ctx, s.kicker, DL_X, 74, 17, C.yellow, 2.4);
   ctx.textAlign = 'left';
@@ -3141,6 +3510,7 @@ export async function renderInfographicToCanvas(
   if (format === 'discord') {
     await drawDiscordChrome(ctx, meta, slide);
     switch (slide.kind) {
+      case 'cover': renderCoverDC(ctx, slide); break;
       case 'panorama': renderPanoramaDC(ctx, slide); break;
       case 'top-airports': renderTopAirportsDC(ctx, slide); break;
       case 'flight-network': renderFlightNetworkDC(ctx, slide); break;
@@ -3152,10 +3522,12 @@ export async function renderInfographicToCanvas(
       case 'team': renderTeamDC(ctx, slide); break;
       case 'peak-records': renderPeakRecordsDC(ctx, slide); break;
       case 'training': renderTrainingDC(ctx, slide); break;
+      case 'closing': renderClosingDC(ctx, slide); break;
     }
   } else {
     await drawInstagramChrome(ctx, meta, slide);
     switch (slide.kind) {
+      case 'cover': renderCoverIG(ctx, slide); break;
       case 'panorama': renderPanoramaIG(ctx, slide); break;
       case 'top-airports': renderTopAirportsIG(ctx, slide); break;
       case 'flight-network': renderFlightNetworkIG(ctx, slide); break;
@@ -3167,6 +3539,7 @@ export async function renderInfographicToCanvas(
       case 'team': renderTeamIG(ctx, slide); break;
       case 'peak-records': renderPeakRecordsIG(ctx, slide); break;
       case 'training': renderTrainingIG(ctx, slide); break;
+      case 'closing': renderClosingIG(ctx, slide); break;
     }
     if (options.showSafeZones) {
       drawSafeZones(ctx);

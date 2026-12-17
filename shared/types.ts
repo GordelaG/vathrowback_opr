@@ -27,6 +27,50 @@ export interface BaseSlide {
   kicker: string;
   periodOverride?: string;
   sourceOverride?: string;
+  footerOverride?: string;
+}
+
+export interface CoverChapterItem {
+  number: string;
+  title: string;
+  description: string;
+}
+
+export interface CoverSlide extends BaseSlide {
+  kind: 'cover';
+  titleLine1: string;
+  heroYear: string;
+  subtitle: string;
+  cadenceKicker: string;
+  cadenceTitle: string;
+  cadenceDetail: string;
+  chaptersTitle: string;
+  chapters: CoverChapterItem[];
+  ctaLine: string;
+}
+
+export interface ClosingStatItem {
+  value: string;
+  label: string;
+  color: 'yellow' | 'cyan' | 'green';
+}
+
+export interface ClosingSlide extends BaseSlide {
+  kind: 'closing';
+  titleLine1: string;
+  titleAccent: string;
+  subtitle: string;
+  communityKicker: string;
+  communityTitle: string;
+  communityBody: string;
+  staffKicker: string;
+  staffTitle: string;
+  staffBody: string;
+  departmentsLine: string;
+  stats: ClosingStatItem[];
+  signoffKicker: string;
+  signoffBefore: string;
+  signoffAccent: string;
 }
 
 export interface PanoramaSlide extends BaseSlide {
@@ -324,6 +368,7 @@ export interface TrainingSlide extends BaseSlide {
 }
 
 export type InfographicSlide =
+  | CoverSlide
   | PanoramaSlide
   | TopAirportsSlide
   | FlightNetworkSlide
@@ -334,7 +379,8 @@ export type InfographicSlide =
   | PrimeTimeSlide
   | TeamSlide
   | PeakRecordsSlide
-  | TrainingSlide;
+  | TrainingSlide
+  | ClosingSlide;
 
 export interface StudioEdition {
   schemaVersion: 3;

@@ -27,8 +27,11 @@ export function formatPctBR(value: number, decimals = 1): string {
 
 export function formatFooterLine(
   meta: EditionMeta,
-  slide?: Pick<BaseSlide, 'periodOverride' | 'sourceOverride'>,
+  slide?: Pick<BaseSlide, 'periodOverride' | 'sourceOverride' | 'footerOverride'>,
 ): string {
+  if (slide?.footerOverride?.trim()) {
+    return slide.footerOverride.trim();
+  }
   const period = slide?.periodOverride?.trim() || meta.periodLabel.trim() || String(meta.year);
   const source = slide?.sourceOverride?.trim() || meta.sourceLabel.trim() || 'VATSIM Brasil';
   return `Dados de ${period} · Fonte: ${source}`;
@@ -42,6 +45,8 @@ export function slideExportFilename(slide: InfographicSlide): string {
 
 export function slideSummaryBadge(slide: InfographicSlide): string {
   switch (slide.kind) {
+    case 'cover':
+      return `${slide.cadenceKicker}`;
     case 'panorama':
       return `${formatIntBR(slide.totalMovements)} mov.`;
     case 'top-airports':
@@ -64,5 +69,7 @@ export function slideSummaryBadge(slide: InfographicSlide): string {
       return `Recorde ${formatIntBR(slide.movRecord.value)} mov.`;
     case 'training':
       return `${formatIntBR(slide.promotionsTotal)} promoções · ${formatPctBR(slide.approvalRatePct, 0)}`;
+    case 'closing':
+      return 'Comunidade & Staff';
   }
 }

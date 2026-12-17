@@ -4,6 +4,7 @@ import type { InfographicSlide, StudioEdition } from '@shared/types';
 const STORAGE_KEY = 'vatbrz_infografico_studio_v3';
 
 const VALID_KINDS = new Set<InfographicSlide['kind']>([
+  'cover',
   'panorama',
   'top-airports',
   'flight-network',
@@ -15,6 +16,7 @@ const VALID_KINDS = new Set<InfographicSlide['kind']>([
   'team',
   'peak-records',
   'training',
+  'closing',
 ]);
 
 export function validateEdition(raw: unknown): StudioEdition {
@@ -60,11 +62,14 @@ export function loadEditionLocally(): StudioEdition {
     if (!saved) return createDefaultEdition();
     const restored = parseEditionJson(saved);
     const defaults = createDefaultEdition();
-    const existingIds = new Set(restored.slides.map((s) => s.id));
-    const missing = defaults.slides.filter((s) => !existingIds.has(s.id));
-    if (missing.length > 0) {
-      restored.slides = [...restored.slides, ...missing];
+    const savedById = new Map(restored.slides.map((s) => [s.id, s]));
+    const merged: InfographicSlide[] = defaults.slides.map((defSlide) => savedById.get(defSlide.id) ?? defSlide);
+    for (const extra of restored.slides) {
+      if (!defaults.slides.some((d) => d.id === extra.id)) {
+        merged.push(extra);
+      }
     }
+    restored.slides = merged.map((s, idx) => ({ ...s, order: idx + 1 }));
     return restored;
   } catch {
     return createDefaultEdition();

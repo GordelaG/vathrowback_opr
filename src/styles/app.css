@@ -1276,6 +1276,19 @@ html[dark] .token-btn.is-red {
   text-align: center;
 }
 
+.chapter-editor-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--app-border);
+}
+
+.chapter-editor-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
 .heatmap-editor {
   display: flex;
   flex-direction: column;
