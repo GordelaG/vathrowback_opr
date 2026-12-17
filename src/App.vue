@@ -116,24 +116,33 @@
             <FluxPaneHeader
               icon="layer-group"
               :title="`${edition.slides.length} infográficos`"
-              subtitle="Edição manual direta"
+              subtitle="Cronograma Dia 1 ao Dia 5"
             />
             <div class="slide-rail-list">
-              <a
-                v-for="slide in edition.slides"
-                :key="slide.id"
-                :href="slideDirectHref(slide)"
-                class="slide-item"
-                :class="{ 'is-active': slide.id === activeSlide.id }"
-                :aria-current="slide.id === activeSlide.id ? 'page' : undefined"
-                @click="onSlideLinkClick($event, slide.id)"
-              >
-                <span class="slide-index">{{ String(slide.order).padStart(2, '0') }}</span>
-                <div class="slide-item-info">
-                  <span class="slide-item-title">{{ slide.shortLabel }}</span>
-                  <span class="slide-item-hero mono">{{ slideSummaryBadge(slide) }}</span>
+              <template v-for="group in slidesByDay" :key="group.day">
+                <div class="day-group-header" :class="`day-${group.day}`">
+                  <span class="day-group-tag mono">DIA {{ group.day }}</span>
+                  <span class="day-group-name">{{ group.label }}</span>
                 </div>
-              </a>
+                <a
+                  v-for="slide in group.slides"
+                  :key="slide.id"
+                  :href="slideDirectHref(slide)"
+                  class="slide-item"
+                  :class="{ 'is-active': slide.id === activeSlide.id }"
+                  :aria-current="slide.id === activeSlide.id ? 'page' : undefined"
+                  @click="onSlideLinkClick($event, slide.id)"
+                >
+                  <span class="slide-index">{{ String(slide.order).padStart(2, '0') }}</span>
+                  <div class="slide-item-info">
+                    <div class="slide-item-top">
+                      <span class="slide-item-title">{{ slide.shortLabel }}</span>
+                      <span class="day-pill mono" :class="`day-${slide.scheduleDay}`">D{{ slide.scheduleDay }}</span>
+                    </div>
+                    <span class="slide-item-hero mono">{{ slideSummaryBadge(slide) }}</span>
+                  </div>
+                </a>
+              </template>
             </div>
             <FluxPaneFooter>
               <FluxSecondaryButton
@@ -161,6 +170,9 @@
                 :label="`${String(activeIndex + 1).padStart(2, '0')}/${edition.slides.length}`"
                 size="small"
               />
+              <span class="day-pill is-stage mono" :class="`day-${activeSlide.scheduleDay}`">
+                Dia {{ activeSlide.scheduleDay }}
+              </span>
               <FluxSecondaryButton
                 icon-leading="arrow-right"
                 aria-label="Próximo infográfico"
@@ -350,6 +362,20 @@ const activeIndex = computed(() =>
   Math.max(0, edition.value.slides.findIndex((s) => s.id === activeSlideId.value)),
 );
 const activeSlide = computed(() => edition.value.slides[activeIndex.value] ?? edition.value.slides[0]);
+
+const slidesByDay = computed(() => {
+  const groups: Array<{ day: number; label: string; slides: InfographicSlide[] }> = [];
+  for (const slide of edition.value.slides) {
+    const day = slide.scheduleDay || 1;
+    let group = groups.find((g) => g.day === day);
+    if (!group) {
+      group = { day, label: slide.scheduleLabel || `Dia ${day}`, slides: [] };
+      groups.push(group);
+    }
+    group.slides.push(slide);
+  }
+  return groups.sort((a, b) => a.day - b.day);
+});
 
 function slideDirectHref(slide: InfographicSlide, format: ArtFormat = artFormat.value): string {
   return buildStudioUrl(window.location.href, {

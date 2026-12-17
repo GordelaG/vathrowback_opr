@@ -21,16 +21,14 @@
           </button>
         </div>
 
-        <FluxSegmentedControl v-model="categoryFilter" size="small">
+        <FluxSegmentedControl v-model="dayFilter" size="small">
           <FluxSegmentedControlItem value="all" :label="`Todos (${slides.length})`" />
-          <FluxSegmentedControlItem value="geral" label="Geral" />
-          <FluxSegmentedControlItem value="movimentos" label="Aeroportos" />
-          <FluxSegmentedControlItem value="rotas" label="Rotas" />
-          <FluxSegmentedControlItem value="frota" label="Frota" />
-          <FluxSegmentedControlItem value="atc" label="ATC" />
-          <FluxSegmentedControlItem value="equipe" label="Equipe" />
-          <FluxSegmentedControlItem value="eventos" label="Pico" />
-          <FluxSegmentedControlItem value="treinamento" label="Treinamento" />
+          <FluxSegmentedControlItem
+            v-for="d in dayCounts"
+            :key="d.day"
+            :value="String(d.day)"
+            :label="`Dia ${d.day} (${d.count})`"
+          />
         </FluxSegmentedControl>
 
         <FluxSecondaryButton
@@ -60,9 +58,12 @@
         </a>
         <div class="gallery-card-footer">
           <div class="gallery-card-meta">
-            <span class="gallery-card-title">
-              {{ String(slide.order).padStart(2, '0') }}. {{ slide.shortLabel }}
-            </span>
+            <div class="gallery-card-title-row">
+              <span class="day-pill mono" :class="`day-${slide.scheduleDay}`">Dia {{ slide.scheduleDay }}</span>
+              <span class="gallery-card-title">
+                {{ String(slide.order).padStart(2, '0') }}. {{ slide.shortLabel }}
+              </span>
+            </div>
             <span class="gallery-card-sub mono">{{ slideSummaryBadge(slide) }}</span>
           </div>
           <div class="gallery-card-actions">
@@ -119,10 +120,21 @@ function onThumbClick(e: MouseEvent, id: string): void {
   emit('select-slide', id);
 }
 
-const categoryFilter = ref<string>('all');
+const dayFilter = ref<string>('all');
+
+const dayCounts = computed(() => {
+  const map = new Map<number, number>();
+  for (const s of props.slides) {
+    const d = s.scheduleDay || 1;
+    map.set(d, (map.get(d) ?? 0) + 1);
+  }
+  return [...map.entries()]
+    .sort((a, b) => a[0] - b[0])
+    .map(([day, count]) => ({ day, count }));
+});
 
 const filteredSlides = computed(() => {
-  if (categoryFilter.value === 'all') return props.slides;
-  return props.slides.filter((s) => s.category === categoryFilter.value);
+  if (dayFilter.value === 'all') return props.slides;
+  return props.slides.filter((s) => String(s.scheduleDay) === dayFilter.value);
 });
 </script>

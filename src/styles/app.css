@@ -458,12 +458,148 @@ html[dark] .slide-item.is-active {
   gap: 2px;
 }
 
+.slide-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
 .slide-item-title {
   font-size: 12.5px;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.day-group-header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 8px 4px;
+  margin-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+.day-group-header:first-child {
+  margin-top: 0;
+  padding-top: 4px;
+  border-top: 0;
+}
+
+.day-group-tag {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 2px 6px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.day-group-name {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.day-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 2px 6px;
+  border-radius: 6px;
+  flex-shrink: 0;
+  line-height: 1.25;
+}
+
+.day-pill.is-stage {
+  font-size: 11px;
+  padding: 4px 9px;
+  border-radius: 8px;
+}
+
+.day-1 .day-group-tag,
+.day-pill.day-1 {
+  background: rgba(254, 223, 0, 0.16);
+  color: #b08f00;
+}
+
+.day-2 .day-group-tag,
+.day-pill.day-2 {
+  background: rgba(36, 191, 232, 0.16);
+  color: #0e7ca0;
+}
+
+.day-3 .day-group-tag,
+.day-pill.day-3 {
+  background: rgba(1, 14, 219, 0.14);
+  color: #010edb;
+}
+
+.day-4 .day-group-tag,
+.day-pill.day-4 {
+  background: rgba(168, 85, 247, 0.15);
+  color: #7c3aed;
+}
+
+.day-5 .day-group-tag,
+.day-pill.day-5 {
+  background: rgba(13, 219, 110, 0.16);
+  color: #078743;
+}
+
+html[data-theme='dark'] .day-1 .day-group-tag,
+html[dark] .day-1 .day-group-tag,
+html[data-theme='dark'] .day-pill.day-1,
+html[dark] .day-pill.day-1 {
+  background: rgba(254, 223, 0, 0.18);
+  color: #fedf00;
+}
+
+html[data-theme='dark'] .day-2 .day-group-tag,
+html[dark] .day-2 .day-group-tag,
+html[data-theme='dark'] .day-pill.day-2,
+html[dark] .day-pill.day-2 {
+  background: rgba(53, 201, 247, 0.18);
+  color: #53d3fa;
+}
+
+html[data-theme='dark'] .day-3 .day-group-tag,
+html[dark] .day-3 .day-group-tag,
+html[data-theme='dark'] .day-pill.day-3,
+html[dark] .day-pill.day-3 {
+  background: rgba(109, 137, 255, 0.22);
+  color: #93aaff;
+}
+
+html[data-theme='dark'] .day-4 .day-group-tag,
+html[dark] .day-4 .day-group-tag,
+html[data-theme='dark'] .day-pill.day-4,
+html[dark] .day-pill.day-4 {
+  background: rgba(196, 181, 253, 0.2);
+  color: #d4c8ff;
+}
+
+html[data-theme='dark'] .day-5 .day-group-tag,
+html[dark] .day-5 .day-group-tag,
+html[data-theme='dark'] .day-pill.day-5,
+html[dark] .day-pill.day-5 {
+  background: rgba(13, 219, 110, 0.18);
+  color: #2ce884;
+}
+
+.gallery-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
 }
 
 .slide-item-hero {

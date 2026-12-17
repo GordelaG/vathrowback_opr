@@ -6,7 +6,10 @@
       subtitle="Edição manual em tempo real (Instagram 1080×1920 e Discord 1600×900)"
     >
       <template #after>
-        <FluxBadge color="info" :label="`${String(slide.order).padStart(2, '0')}.png`" colored size="small" />
+        <div style="display: inline-flex; align-items: center; gap: 6px;">
+          <span class="day-pill mono" :class="`day-${slide.scheduleDay}`">Dia {{ slide.scheduleDay }}</span>
+          <FluxBadge color="info" :label="`${String(slide.order).padStart(2, '0')}.png`" colored size="small" />
+        </div>
       </template>
     </FluxPaneHeader>
 
@@ -28,6 +31,16 @@
             />
           </FluxFormField>
         </div>
+
+        <FluxFormField label="Dia de publicação no cronograma">
+          <select class="num-input" :value="slide.scheduleDay" @change="onScheduleDayChange">
+            <option :value="1">Dia 1 · Panorama & Aeroportos</option>
+            <option :value="2">Dia 2 · Malha Aérea & Rotas</option>
+            <option :value="3">Dia 3 · Pilotos & Frota</option>
+            <option :value="4">Dia 4 · Controle ATC & Recordes</option>
+            <option :value="5">Dia 5 · Equipe, Treinamento & Fim</option>
+          </select>
+        </FluxFormField>
 
         <!-- 01: COVER -->
         <template v-if="slide.kind === 'cover'">
@@ -62,7 +75,7 @@
             <div v-for="(ch, idx) in slide.chapters" :key="idx" class="chapter-editor-row">
               <div class="row-grid-corridor">
                 <input class="mini-input" :value="ch.title" placeholder="Título do capítulo" @input="updateList('chapters', idx, { title: strVal($event) })" />
-                <input class="mini-input mono" maxlength="3" :value="ch.number" placeholder="01" @input="updateList('chapters', idx, { number: strVal($event) })" />
+                <input class="mini-input mono" maxlength="8" :value="ch.number" placeholder="DIA 1" @input="updateList('chapters', idx, { number: strVal($event) })" />
               </div>
               <input class="mini-input" :value="ch.description" placeholder="Resumo curto" @input="updateList('chapters', idx, { description: strVal($event) })" />
             </div>
@@ -774,6 +787,19 @@ function strVal(e: Event): string {
 function numVal(e: Event): number {
   const n = Number((e.target as HTMLInputElement).value);
   return Number.isFinite(n) ? n : 0;
+}
+
+const DAY_LABELS: Record<number, string> = {
+  1: 'Panorama & Aeroportos',
+  2: 'Malha Aérea & Rotas',
+  3: 'Pilotos & Frota',
+  4: 'Controle ATC & Recordes',
+  5: 'Equipe, Treinamento & Fim',
+};
+
+function onScheduleDayChange(e: Event): void {
+  const day = Number((e.target as HTMLSelectElement).value) || 1;
+  patch({ scheduleDay: day, scheduleLabel: DAY_LABELS[day] ?? `Dia ${day}` });
 }
 
 function patch(partial: Record<string, unknown>): void {

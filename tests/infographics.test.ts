@@ -44,6 +44,10 @@ test('default edition contains 13 numbered minimalist infographics with cover, c
   assert.equal(closing.kind, 'closing');
   assert.equal(slideExportFilename(closing), '13-encerramento-agradecimento.png');
 
+  // Schedule days 1..5 are monotonic and match the 5-day cover roadmap
+  const days = edition.slides.map((s) => s.scheduleDay);
+  assert.deepEqual(days, [1, 1, 1, 2, 2, 3, 4, 4, 4, 4, 5, 5, 5]);
+
   const serialized = JSON.stringify(edition);
   assert.doesNotMatch(serialized, /2025|ano anterior|ano passado|comparativo anual/i);
   assert.doesNotMatch(serialized, /—|–/);

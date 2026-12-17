@@ -21,6 +21,8 @@ export interface EditionMeta {
 export interface BaseSlide {
   id: string;
   order: number;
+  scheduleDay: number;
+  scheduleLabel: string;
   slug: string;
   shortLabel: string;
   category: SlideCategory;

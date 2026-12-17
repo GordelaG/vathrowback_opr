@@ -63,10 +63,22 @@ export function loadEditionLocally(): StudioEdition {
     const restored = parseEditionJson(saved);
     const defaults = createDefaultEdition();
     const savedById = new Map(restored.slides.map((s) => [s.id, s]));
-    const merged: InfographicSlide[] = defaults.slides.map((defSlide) => savedById.get(defSlide.id) ?? defSlide);
+    const merged: InfographicSlide[] = defaults.slides.map((defSlide) => {
+      const existing = savedById.get(defSlide.id);
+      if (!existing) return defSlide;
+      return {
+        ...existing,
+        scheduleDay: typeof existing.scheduleDay === 'number' && existing.scheduleDay >= 1 ? existing.scheduleDay : defSlide.scheduleDay,
+        scheduleLabel: typeof existing.scheduleLabel === 'string' && existing.scheduleLabel.trim() ? existing.scheduleLabel : defSlide.scheduleLabel,
+      };
+    });
     for (const extra of restored.slides) {
       if (!defaults.slides.some((d) => d.id === extra.id)) {
-        merged.push(extra);
+        merged.push({
+          ...extra,
+          scheduleDay: typeof extra.scheduleDay === 'number' && extra.scheduleDay >= 1 ? extra.scheduleDay : 5,
+          scheduleLabel: typeof extra.scheduleLabel === 'string' && extra.scheduleLabel.trim() ? extra.scheduleLabel : 'Extra',
+        });
       }
     }
     restored.slides = merged.map((s, idx) => ({ ...s, order: idx + 1 }));
