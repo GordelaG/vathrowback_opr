@@ -24,10 +24,10 @@ export function createDefaultEdition(): StudioEdition {
         titleLine1: 'Retrospectiva',
         heroYear: '2026',
         subtitle: 'Ao longo de 5 dias, vamos publicar os capítulos da nossa retrospectiva contando tudo o que movimentou a divisão no ano.',
-        cadenceKicker: '5 DIAS DE SÉRIE',
+        cadenceKicker: '',
         cadenceTitle: '1 capítulo por dia nos Stories',
         cadenceDetail: 'Acompanhe diariamente nos Stories e no Discord cada etapa do nosso cronograma de 2026.',
-        chaptersTitle: 'CRONOGRAMA DA SÉRIE (DIA 1 AO DIA 5)',
+        chaptersTitle: '',
         chapters: [
           { number: 'DIA 1', title: 'Panorama & Aeroportos', description: 'Capa, total de movimentos e os 12 aeródromos líderes' },
           { number: 'DIA 2', title: 'Malha Aérea & Rotas', description: 'Conexões internacionais, Ponte Aérea e corredores' },

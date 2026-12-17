@@ -46,7 +46,7 @@ export function slideExportFilename(slide: InfographicSlide): string {
 export function slideSummaryBadge(slide: InfographicSlide): string {
   switch (slide.kind) {
     case 'cover':
-      return `${slide.cadenceKicker}`;
+      return slide.cadenceKicker.trim() || 'Dia 1 ao Dia 5';
     case 'panorama':
       return `${formatIntBR(slide.totalMovements)} mov.`;
     case 'top-airports':

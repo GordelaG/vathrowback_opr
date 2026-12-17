@@ -591,26 +591,35 @@ function renderCoverIG(ctx: CanvasRenderingContext2D, s: CoverSlide): void {
 
   // Daily cadence editorial callout (clean left yellow bar, no box)
   const cY = r1Y + 42;
-  drawTrackedMono(ctx, s.cadenceKicker, IG_PAD + 24, cY + 4, 18, C.yellow, 2.2);
+  const hasCadenceKicker = Boolean(s.cadenceKicker.trim());
+  if (hasCadenceKicker) {
+    drawTrackedMono(ctx, s.cadenceKicker, IG_PAD + 24, cY + 4, 18, C.yellow, 2.2);
+  }
+  const cTitleY = hasCadenceKicker ? cY + 46 : cY + 24;
+  const cDetailY = hasCadenceKicker ? cY + 82 : cY + 62;
   ctx.textAlign = 'left';
-  ctx.font = `800 ${fitTextSize(ctx, s.cadenceTitle, 32, IG_CW - 24, 800)}px ${FONT_SANS}`;
+  ctx.font = `800 ${fitTextSize(ctx, s.cadenceTitle, 34, IG_CW - 24, 800)}px ${FONT_SANS}`;
   ctx.fillStyle = C.white;
-  ctx.fillText(s.cadenceTitle, IG_PAD + 24, cY + 46);
-  const cBot = drawSubtitle(ctx, s.cadenceDetail, IG_PAD + 24, cY + 82, IG_CW - 24, 23, 32, C.text74);
+  ctx.fillText(s.cadenceTitle, IG_PAD + 24, cTitleY);
+  const cBot = drawSubtitle(ctx, s.cadenceDetail, IG_PAD + 24, cDetailY, IG_CW - 24, 24, 34, C.text74);
+  const barTop = hasCadenceKicker ? cY - 14 : cTitleY - 28;
   ctx.fillStyle = C.yellow;
-  ctx.fillRect(IG_PAD, cY - 14, 5, Math.max(96, cBot - cY + 22));
+  ctx.fillRect(IG_PAD, barTop, 5, Math.max(76, cBot - barTop + 10));
 
-  const r2Y = cBot + 34;
+  const r2Y = cBot + 38;
   drawHorizontalRule(ctx, IG_PAD, r2Y, IG_CW);
 
   // Chapter roadmap timeline
+  const hasChaptersTitle = Boolean(s.chaptersTitle.trim());
   const chHeadY = r2Y + 42;
-  drawTrackedMono(ctx, s.chaptersTitle, IG_PAD, chHeadY, 18, C.text56, 2.0);
+  if (hasChaptersTitle) {
+    drawTrackedMono(ctx, s.chaptersTitle, IG_PAD, chHeadY, 18, C.text56, 2.0);
+  }
 
   const chapters = s.chapters.slice(0, 5);
   const axisX = IG_PAD + 14;
   const textX = IG_PAD + 48;
-  const chStartY = chHeadY + 52;
+  const chStartY = hasChaptersTitle ? chHeadY + 52 : r2Y + 56;
   const chEndY = 1476;
   const chStep = chapters.length > 1 ? (chEndY - chStartY) / (chapters.length - 1) : 112;
 
@@ -2205,22 +2214,31 @@ function renderCoverDC(ctx: CanvasRenderingContext2D, s: CoverSlide): void {
 
   // Daily cadence callout
   const cY = r1Y + 40;
-  drawTrackedMono(ctx, s.cadenceKicker, DL_X + 20, cY + 4, 15, C.yellow, 2.0);
+  const hasCadenceKicker = Boolean(s.cadenceKicker.trim());
+  if (hasCadenceKicker) {
+    drawTrackedMono(ctx, s.cadenceKicker, DL_X + 20, cY + 4, 15, C.yellow, 2.0);
+  }
+  const cTitleY = hasCadenceKicker ? cY + 38 : cY + 20;
+  const cDetailY = hasCadenceKicker ? cY + 68 : cY + 52;
   ctx.textAlign = 'left';
-  ctx.font = `800 ${fitTextSize(ctx, s.cadenceTitle, 24, DL_W - 20, 800)}px ${FONT_SANS}`;
+  ctx.font = `800 ${fitTextSize(ctx, s.cadenceTitle, 26, DL_W - 20, 800)}px ${FONT_SANS}`;
   ctx.fillStyle = C.white;
-  ctx.fillText(s.cadenceTitle, DL_X + 20, cY + 38);
-  const cBot = drawSubtitle(ctx, s.cadenceDetail, DL_X + 20, cY + 68, DL_W - 20, 18, 26, C.text74);
+  ctx.fillText(s.cadenceTitle, DL_X + 20, cTitleY);
+  const cBot = drawSubtitle(ctx, s.cadenceDetail, DL_X + 20, cDetailY, DL_W - 20, 19, 27, C.text74);
+  const barTop = hasCadenceKicker ? cY - 12 : cTitleY - 24;
   ctx.fillStyle = C.yellow;
-  ctx.fillRect(DL_X, cY - 12, 4, Math.max(82, cBot - cY + 18));
+  ctx.fillRect(DL_X, barTop, 4, Math.max(68, cBot - barTop + 8));
 
   // Right stage: 5-chapter roadmap timeline
-  drawTrackedMono(ctx, s.chaptersTitle, DR_X, 74, 16, C.text56, 2.0);
+  const hasChaptersTitle = Boolean(s.chaptersTitle.trim());
+  if (hasChaptersTitle) {
+    drawTrackedMono(ctx, s.chaptersTitle, DR_X, 74, 16, C.text56, 2.0);
+  }
 
   const chapters = s.chapters.slice(0, 5);
   const axisX = DR_X + 14;
   const textX = DR_X + 46;
-  const chStartY = 148;
+  const chStartY = hasChaptersTitle ? 148 : 108;
   const chEndY = 696;
   const chStep = chapters.length > 1 ? (chEndY - chStartY) / (chapters.length - 1) : 130;
 
